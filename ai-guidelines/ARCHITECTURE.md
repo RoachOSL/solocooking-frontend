@@ -1,7 +1,7 @@
 # Architecture guidelines
 
 Reusable engineering and architecture frontend rules for this repository.
-Project-specific facts and decisions belong in `PROJECT_NOTES.md`. Agent
+Project-specific facts and decisions belong in `ai-guidelines/PROJECT_NOTES.md`. Agent
 workflow rules live in `CLAUDE.md` / `AGENTS.md`. When a reusable
 architectural or engineering decision is agreed, add it here in the relevant
 section.
@@ -147,7 +147,7 @@ differ. Do not reach for the fancy per-action pattern before the floor exists.
 API layer:
 
 - Contract = the backend OpenAPI spec. No hand-written service classes
-  long-term; generated client via Hey API (see `PROJECT_NOTES.md` for the
+  long-term; generated client via Hey API (see `ai-guidelines/PROJECT_NOTES.md` for the
   codegen flow).
 - **axios over fetch** (decided 2026-07-18): single instance in
   `shared/lib/api/client.ts`. Request interceptor = the one place to attach
@@ -330,7 +330,7 @@ Known traps (do not do):
   CI and autofixable locally (ESLint `license-header/header`). Generated output
   is excluded. This is the frontend equivalent of the backend's Spotless
   `licenseHeader`; concrete header text and exclusions live in
-  `PROJECT_NOTES.md`.
+  `ai-guidelines/PROJECT_NOTES.md`.
 - CI runs on every PR and on push to `main`. Fast checks (format, lint) and the
   test suite run as **parallel jobs**; the build job gates on both. Each job
   pays its own checkout + dependency install, so parallelize independent checks

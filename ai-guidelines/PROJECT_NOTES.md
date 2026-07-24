@@ -1,7 +1,7 @@
 # Project notes
 
 SoloCookingFrontend-specific facts and decisions. Keep reusable engineering
-and architecture rules in `ARCHITECTURE.md`; keep decisions specific to this
+and architecture rules in `ai-guidelines/ARCHITECTURE.md`; keep decisions specific to this
 repository here.
 
 ## Backend contract
@@ -192,7 +192,7 @@ repository here.
   row leaves every cached list at once and the dialog closes immediately; a
   server refusal rolls back from the snapshot and toasts. Applied to delete
   only — not create (no server id yet) or the name form (validation must stay
-  in view). The layered rationale is in `ARCHITECTURE.md`
+  in view). The layered rationale is in `ai-guidelines/ARCHITECTURE.md`
   ("Async mutation feedback").
 
 ## Decisions queued for later (with leaning)
