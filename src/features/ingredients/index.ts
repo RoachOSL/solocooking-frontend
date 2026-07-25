@@ -3,6 +3,7 @@
  */
 
 export { IngredientListPage } from './components/IngredientListPage'
+export { IngredientPicker } from './components/IngredientPicker'
 export {
   useIngredientCatalog,
   useCreateIngredient,

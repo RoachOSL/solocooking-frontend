@@ -96,7 +96,7 @@
       "get": {
         "tags": ["recipe-controller"],
         "summary": "Get all recipes",
-        "description": "Returns a paginated list of all available recipes",
+        "description": "Returns a paginated list of all available recipes. Default sort: name,id ascending. Supported sort properties: id, name, createdAt, updatedAt.",
         "operationId": "getRecipes",
         "parameters": [
           {
@@ -131,7 +131,8 @@
                 }
               }
             }
-          }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
         }
       },
       "post": {
@@ -164,6 +165,7 @@
       "get": {
         "tags": ["ingredient-controller"],
         "summary": "Get all ingredients",
+        "description": "Default sort: name,id ascending. Supported sort properties: id, name.",
         "operationId": "getIngredients",
         "parameters": [
           {
@@ -198,7 +200,8 @@
                 }
               }
             }
-          }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
         }
       },
       "post": {
@@ -313,6 +316,7 @@
       "get": {
         "tags": ["ingredient-controller"],
         "summary": "Search ingredients",
+        "description": "Default sort: name,id ascending. Supported sort properties: id, name.",
         "operationId": "searchIngredients",
         "parameters": [
           {
@@ -362,40 +366,6 @@
   },
   "components": {
     "schemas": {
-      "ProblemDetail": {
-        "properties": {
-          "type": { "type": "string", "format": "uri" },
-          "title": { "type": "string" },
-          "status": { "type": "integer", "format": "int32" },
-          "detail": { "type": "string" },
-          "instance": { "type": "string", "format": "uri" },
-          "properties": {
-            "type": "object",
-            "additionalProperties": { "type": "object" }
-          }
-        }
-      },
-      "BadRequestProblemDetail": {
-        "properties": {
-          "type": { "type": "string", "format": "uri" },
-          "title": { "type": "string" },
-          "status": { "type": "integer", "format": "int32" },
-          "detail": { "type": "string" },
-          "instance": { "type": "string", "format": "uri" },
-          "properties": {
-            "type": "object",
-            "additionalProperties": { "type": "object" }
-          },
-          "errors": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string",
-              "description": "Validation messages keyed by request field"
-            },
-            "description": "Validation messages keyed by request field"
-          }
-        }
-      },
       "UpdateRecipeIngredientRequest": {
         "type": "object",
         "properties": {
@@ -412,7 +382,7 @@
         "properties": {
           "name": { "type": "string", "maxLength": 255, "minLength": 0 },
           "imageUrl": {
-            "type": "string",
+            "type": ["string", "null"],
             "maxLength": 2048,
             "minLength": 0,
             "pattern": "^(https?://).*$"
@@ -430,7 +400,7 @@
             "minItems": 1
           }
         },
-        "required": ["description", "imageUrl", "name", "sections"]
+        "required": ["description", "name", "sections"]
       },
       "UpdateRecipeSectionRequest": {
         "type": "object",
@@ -452,7 +422,7 @@
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "name": { "type": "string" },
-          "imageUrl": { "type": "string" },
+          "imageUrl": { "type": ["string", "null"] },
           "description": { "type": "string" },
           "sections": {
             "type": "array",
@@ -511,7 +481,7 @@
         "properties": {
           "name": { "type": "string", "maxLength": 255, "minLength": 0 },
           "imageUrl": {
-            "type": "string",
+            "type": ["string", "null"],
             "maxLength": 2048,
             "minLength": 0,
             "pattern": "^(https?://).*$"
@@ -529,7 +499,7 @@
             "minItems": 1
           }
         },
-        "required": ["description", "imageUrl", "name", "sections"]
+        "required": ["description", "name", "sections"]
       },
       "CreateRecipeSectionRequest": {
         "type": "object",
@@ -566,8 +536,7 @@
           "name": {
             "type": ["string", "null"],
             "maxLength": 255,
-            "minLength": 1,
-            "pattern": "(?s).*\\S.*"
+            "minLength": 1
           }
         }
       },
@@ -597,7 +566,7 @@
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "name": { "type": "string" },
-          "imageUrl": { "type": "string" },
+          "imageUrl": { "type": ["string", "null"] },
           "description": { "type": "string" },
           "updatedAt": { "type": "string", "format": "date-time" },
           "createdAt": { "type": "string", "format": "date-time" }
@@ -621,6 +590,32 @@
           "page": { "$ref": "#/components/schemas/PageMetadata" }
         },
         "required": ["content", "page"]
+      },
+      "ProblemDetail": {
+        "properties": {
+          "type": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "status": { "type": "integer", "format": "int32" },
+          "detail": { "type": "string" },
+          "instance": { "type": "string", "format": "uri" }
+        }
+      },
+      "BadRequestProblemDetail": {
+        "properties": {
+          "type": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "status": { "type": "integer", "format": "int32" },
+          "detail": { "type": "string" },
+          "instance": { "type": "string", "format": "uri" },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "description": "Validation messages keyed by request field"
+            },
+            "description": "Validation messages keyed by request field"
+          }
+        }
       }
     },
     "responses": {

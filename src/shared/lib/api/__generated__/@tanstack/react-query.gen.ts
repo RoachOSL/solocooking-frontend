@@ -5,7 +5,7 @@ import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
 import { createIngredient, createRecipe, deleteIngredient, deleteRecipe, getIngredient, getIngredients, getRecipe, getRecipes, type Options, searchIngredients, updateIngredient, updateRecipe } from '../sdk.gen';
-import type { CreateIngredientData, CreateIngredientError, CreateIngredientResponse, CreateRecipeData, CreateRecipeError, CreateRecipeResponse, DeleteIngredientData, DeleteIngredientError, DeleteIngredientResponse, DeleteRecipeData, DeleteRecipeResponse, GetIngredientData, GetIngredientError, GetIngredientResponse, GetIngredientsData, GetIngredientsResponse, GetRecipeData, GetRecipeError, GetRecipeResponse, GetRecipesData, GetRecipesResponse, SearchIngredientsData, SearchIngredientsError, SearchIngredientsResponse, UpdateIngredientData, UpdateIngredientError, UpdateIngredientResponse, UpdateRecipeData, UpdateRecipeError, UpdateRecipeResponse } from '../types.gen';
+import type { CreateIngredientData, CreateIngredientError, CreateIngredientResponse, CreateRecipeData, CreateRecipeError, CreateRecipeResponse, DeleteIngredientData, DeleteIngredientError, DeleteIngredientResponse, DeleteRecipeData, DeleteRecipeResponse, GetIngredientData, GetIngredientError, GetIngredientResponse, GetIngredientsData, GetIngredientsError, GetIngredientsResponse, GetRecipeData, GetRecipeError, GetRecipeResponse, GetRecipesData, GetRecipesError, GetRecipesResponse, SearchIngredientsData, SearchIngredientsError, SearchIngredientsResponse, UpdateIngredientData, UpdateIngredientError, UpdateIngredientResponse, UpdateRecipeData, UpdateRecipeError, UpdateRecipeResponse } from '../types.gen';
 
 /**
  * Delete recipe by id
@@ -101,9 +101,9 @@ export const getRecipesQueryKey = (options?: Options<GetRecipesData>) => createQ
 /**
  * Get all recipes
  *
- * Returns a paginated list of all available recipes
+ * Returns a paginated list of all available recipes. Default sort: name,id ascending. Supported sort properties: id, name, createdAt, updatedAt.
  */
-export const getRecipesOptions = (options?: Options<GetRecipesData>) => queryOptions<GetRecipesResponse, AxiosError<DefaultError>, GetRecipesResponse, ReturnType<typeof getRecipesQueryKey>>({
+export const getRecipesOptions = (options?: Options<GetRecipesData>) => queryOptions<GetRecipesResponse, AxiosError<GetRecipesError>, GetRecipesResponse, ReturnType<typeof getRecipesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await getRecipes({
             ...options,
@@ -150,10 +150,10 @@ export const getRecipesInfiniteQueryKey = (options?: Options<GetRecipesData>): Q
 /**
  * Get all recipes
  *
- * Returns a paginated list of all available recipes
+ * Returns a paginated list of all available recipes. Default sort: name,id ascending. Supported sort properties: id, name, createdAt, updatedAt.
  */
 export const getRecipesInfiniteOptions = (options?: Options<GetRecipesData>) => {
-    const opts = infiniteQueryOptions<GetRecipesResponse, AxiosError<DefaultError>, InfiniteData<GetRecipesResponse>, QueryKey<Options<GetRecipesData>>, number | Pick<QueryKey<Options<GetRecipesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    const opts = infiniteQueryOptions<GetRecipesResponse, AxiosError<GetRecipesError>, InfiniteData<GetRecipesResponse>, QueryKey<Options<GetRecipesData>>, number | Pick<QueryKey<Options<GetRecipesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
     {
         queryFn: async ({ pageParam, queryKey, signal }) => {
@@ -198,8 +198,10 @@ export const getIngredientsQueryKey = (options?: Options<GetIngredientsData>) =>
 
 /**
  * Get all ingredients
+ *
+ * Default sort: name,id ascending. Supported sort properties: id, name.
  */
-export const getIngredientsOptions = (options?: Options<GetIngredientsData>) => queryOptions<GetIngredientsResponse, AxiosError<DefaultError>, GetIngredientsResponse, ReturnType<typeof getIngredientsQueryKey>>({
+export const getIngredientsOptions = (options?: Options<GetIngredientsData>) => queryOptions<GetIngredientsResponse, AxiosError<GetIngredientsError>, GetIngredientsResponse, ReturnType<typeof getIngredientsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await getIngredients({
             ...options,
@@ -216,9 +218,11 @@ export const getIngredientsInfiniteQueryKey = (options?: Options<GetIngredientsD
 
 /**
  * Get all ingredients
+ *
+ * Default sort: name,id ascending. Supported sort properties: id, name.
  */
 export const getIngredientsInfiniteOptions = (options?: Options<GetIngredientsData>) => {
-    const opts = infiniteQueryOptions<GetIngredientsResponse, AxiosError<DefaultError>, InfiniteData<GetIngredientsResponse>, QueryKey<Options<GetIngredientsData>>, number | Pick<QueryKey<Options<GetIngredientsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    const opts = infiniteQueryOptions<GetIngredientsResponse, AxiosError<GetIngredientsError>, InfiniteData<GetIngredientsResponse>, QueryKey<Options<GetIngredientsData>>, number | Pick<QueryKey<Options<GetIngredientsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
     {
         queryFn: async ({ pageParam, queryKey, signal }) => {
@@ -317,6 +321,8 @@ export const searchIngredientsQueryKey = (options: Options<SearchIngredientsData
 
 /**
  * Search ingredients
+ *
+ * Default sort: name,id ascending. Supported sort properties: id, name.
  */
 export const searchIngredientsOptions = (options: Options<SearchIngredientsData>) => queryOptions<SearchIngredientsResponse, AxiosError<SearchIngredientsError>, SearchIngredientsResponse, ReturnType<typeof searchIngredientsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -335,6 +341,8 @@ export const searchIngredientsInfiniteQueryKey = (options: Options<SearchIngredi
 
 /**
  * Search ingredients
+ *
+ * Default sort: name,id ascending. Supported sort properties: id, name.
  */
 export const searchIngredientsInfiniteOptions = (options: Options<SearchIngredientsData>) => {
     const opts = infiniteQueryOptions<SearchIngredientsResponse, AxiosError<SearchIngredientsError>, InfiniteData<SearchIngredientsResponse>, QueryKey<Options<SearchIngredientsData>>, number | Pick<QueryKey<Options<SearchIngredientsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(

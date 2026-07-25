@@ -4,6 +4,7 @@
 
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { Plus } from 'lucide-react'
 import {
   Card,
   CardContent,
@@ -26,7 +27,16 @@ export function RecipeListPage() {
 
   return (
     <PageSection>
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Recipes</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight">Recipes</h1>
+        {/* The page's one strong call to action. */}
+        <Button asChild>
+          <Link to="/recipes/new">
+            <Plus aria-hidden className="size-4" />
+            New recipe
+          </Link>
+        </Button>
+      </div>
 
       {isPending && <p className="text-muted-foreground">Loading recipes…</p>}
 

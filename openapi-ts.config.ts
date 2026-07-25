@@ -14,5 +14,6 @@ export default defineConfig({
       runtimeConfigPath: './src/shared/lib/api/hey-api.ts',
     },
     '@tanstack/react-query',
+    'zod',
   ],
 })

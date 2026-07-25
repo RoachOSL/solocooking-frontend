@@ -7,12 +7,21 @@ import { isAxiosError } from 'axios'
 export class AppError extends Error {
   readonly status?: number
   readonly type?: string
+  // Per-field validation messages from a 400 ProblemDetail, keyed by request
+  // field. A form maps these onto its inputs; other callers ignore them.
+  readonly fieldErrors?: Record<string, string>
 
-  constructor(message: string, status?: number, type?: string) {
+  constructor(
+    message: string,
+    status?: number,
+    type?: string,
+    fieldErrors?: Record<string, string>,
+  ) {
     super(message)
     this.name = 'AppError'
     this.status = status
     this.type = type
+    this.fieldErrors = fieldErrors
   }
 }
 
@@ -33,6 +42,25 @@ function problemType(data: unknown): string | undefined {
   }
   const { type } = data as { type?: unknown }
   return typeof type === 'string' ? type : undefined
+}
+
+// Reads the `errors` map off a BadRequestProblemDetail. Returns undefined when
+// absent or empty, so callers can treat "no field errors" as one condition.
+function problemFieldErrors(data: unknown): Record<string, string> | undefined {
+  if (typeof data !== 'object' || data === null) {
+    return undefined
+  }
+  const { errors } = data as { errors?: unknown }
+  if (typeof errors !== 'object' || errors === null) {
+    return undefined
+  }
+  const fields: Record<string, string> = {}
+  for (const [key, value] of Object.entries(errors)) {
+    if (typeof value === 'string') {
+      fields[key] = value
+    }
+  }
+  return Object.keys(fields).length > 0 ? fields : undefined
 }
 
 export function toAppError(error: unknown): AppError {
@@ -71,7 +99,14 @@ export function toAppError(error: unknown): AppError {
         type,
       )
     }
-    return new AppError('The request could not be completed.', status, type)
+    // 400 carries a field map on validation failures; keep the generic summary
+    // and let the caller render the per-field text.
+    return new AppError(
+      'The request could not be completed.',
+      status,
+      type,
+      status === 400 ? problemFieldErrors(data) : undefined,
+    )
   }
 
   return new AppError('Something went wrong. Please try again.')

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateIngredientData, CreateIngredientErrors, CreateIngredientResponses, CreateRecipeData, CreateRecipeErrors, CreateRecipeResponses, DeleteIngredientData, DeleteIngredientErrors, DeleteIngredientResponses, DeleteRecipeData, DeleteRecipeResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetIngredientsData, GetIngredientsResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecipesData, GetRecipesResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, UpdateIngredientData, UpdateIngredientErrors, UpdateIngredientResponses, UpdateRecipeData, UpdateRecipeErrors, UpdateRecipeResponses } from './types.gen';
+import type { CreateIngredientData, CreateIngredientErrors, CreateIngredientResponses, CreateRecipeData, CreateRecipeErrors, CreateRecipeResponses, DeleteIngredientData, DeleteIngredientErrors, DeleteIngredientResponses, DeleteRecipeData, DeleteRecipeResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetIngredientsData, GetIngredientsErrors, GetIngredientsResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecipesData, GetRecipesErrors, GetRecipesResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, UpdateIngredientData, UpdateIngredientErrors, UpdateIngredientResponses, UpdateRecipeData, UpdateRecipeErrors, UpdateRecipeResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -52,9 +52,9 @@ export const updateRecipe = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Get all recipes
  *
- * Returns a paginated list of all available recipes
+ * Returns a paginated list of all available recipes. Default sort: name,id ascending. Supported sort properties: id, name, createdAt, updatedAt.
  */
-export const getRecipes = <ThrowOnError extends boolean = false>(options?: Options<GetRecipesData, ThrowOnError>): RequestResult<GetRecipesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetRecipesResponses, unknown, ThrowOnError>({
+export const getRecipes = <ThrowOnError extends boolean = false>(options?: Options<GetRecipesData, ThrowOnError>): RequestResult<GetRecipesResponses, GetRecipesErrors, ThrowOnError> => (options?.client ?? client).get<GetRecipesResponses, GetRecipesErrors, ThrowOnError>({
     responseType: 'json',
     url: '/recipes',
     ...options
@@ -75,8 +75,10 @@ export const createRecipe = <ThrowOnError extends boolean = false>(options: Opti
 
 /**
  * Get all ingredients
+ *
+ * Default sort: name,id ascending. Supported sort properties: id, name.
  */
-export const getIngredients = <ThrowOnError extends boolean = false>(options?: Options<GetIngredientsData, ThrowOnError>): RequestResult<GetIngredientsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetIngredientsResponses, unknown, ThrowOnError>({
+export const getIngredients = <ThrowOnError extends boolean = false>(options?: Options<GetIngredientsData, ThrowOnError>): RequestResult<GetIngredientsResponses, GetIngredientsErrors, ThrowOnError> => (options?.client ?? client).get<GetIngredientsResponses, GetIngredientsErrors, ThrowOnError>({
     responseType: 'json',
     url: '/ingredients',
     ...options
@@ -126,6 +128,8 @@ export const updateIngredient = <ThrowOnError extends boolean = false>(options: 
 
 /**
  * Search ingredients
+ *
+ * Default sort: name,id ascending. Supported sort properties: id, name.
  */
 export const searchIngredients = <ThrowOnError extends boolean = false>(options: Options<SearchIngredientsData, ThrowOnError>): RequestResult<SearchIngredientsResponses, SearchIngredientsErrors, ThrowOnError> => (options.client ?? client).get<SearchIngredientsResponses, SearchIngredientsErrors, ThrowOnError>({
     responseType: 'json',

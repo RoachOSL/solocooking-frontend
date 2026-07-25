@@ -23,15 +23,22 @@ repository here.
   - Spring returns minified JSON, so run `npm run format` straight after:
     the snapshot is committed Prettier-formatted, which is what keeps contract
     diffs readable.
-  - `npm run generate` — Hey API reads the local snapshot; works offline.
+  - `npm run generate` — Hey API reads the local snapshot; works offline. The
+    `zod` plugin in `openapi-ts.config.ts` emits `zod.gen.ts` next to the types;
+    form schemas derive their limits from it (see _Recipe form_).
   - Snapshot + generated output are committed, so PR diffs show contract
     changes and CI never needs a running Spring app.
+  - Verify with `npx tsc -b`, never `tsc --noEmit`: the root `tsconfig.json` is
+    a solution file (`"files": []` + `references`), so without `-b` the
+    compiler checks nothing and exits 0. `npm run build` runs `tsc -b` first.
 - Features consume the generated TanStack Query options directly; there are
   no hand-written API modules.
 - Backend DTO schemas mark response fields as `required` and declare explicit
   `operationId`s (`createRecipe`, `deleteRecipe`, ...), so generated types are
   non-optional and generated names are stable — no defensive guards in the UI
-  for fields the contract guarantees.
+  for fields the contract guarantees. `required` is not the same as non-null,
+  though: `RecipeDTO.imageUrl` is always present but nullable, so rendering it
+  still needs a guard.
 
 ## CI / licensing
 
@@ -195,13 +202,50 @@ repository here.
   in view). The layered rationale is in `ai-guidelines/ARCHITECTURE.md`
   ("Async mutation feedback").
 
+## Recipe form
+
+The create-recipe flow (`/recipes/new`, `RecipeFormPage`) turns the
+long-standing `createRecipe` contract into a real form.
+
+- **Library:** `react-hook-form` + `zod` + `@hookform/resolvers`. One schema
+  (`recipeSchema.ts`) derived from `__generated__/zod.gen.ts` — limits and the
+  `imageUrl` pattern come from the spec, the form only layers UX rules
+  (non-empty, friendlier messages) on top. `toCreateRequest` casts the string
+  form values to the API shape (amount to number, empty note dropped).
+- **Two form-value types.** `imageUrl` is optional in the contract, so the
+  schema maps blank to `undefined` — a transform, which makes input and output
+  differ. Fields and `defaultValues` use `RecipeFormInput`, `onValid` and
+  `toCreateRequest` use `RecipeFormValues`, and `useForm` takes both
+  (`useForm<RecipeFormInput, unknown, RecipeFormValues>`; `Control` needs the
+  same three). Adding a transform to any other field forces the same split.
+- **`ingredientId` and `amount` are hand-written, not derived.** The generated
+  schema types them as they cross the wire (`z.uuid()`, `z.number()`), but an
+  input can only hand back a string and starts empty — deriving them would show
+  a UUID error on an untouched field.
+- **Owns a route, not a dialog.** The multi-section builder is too large for a
+  modal, and the form navigates to `/recipes` only on success — typed input
+  survives a rejected round trip.
+- **No name-conflict affordance.** The contract has no recipe uniqueness check,
+  no recipe 409, and no recipe error URN. Do not build a "name taken" hint.
+- **400 field-error contract.** `BadRequestProblemDetail.errors` is a
+  field-keyed map; `AppError.fieldErrors` carries it (see _Errors_ in
+  `ai-guidelines/ARCHITECTURE.md`). The form maps keys onto RHF fields
+  (`sections[0]...` bracket notation swapped to `sections.0...` dots); anything
+  unmapped falls to one summary alert.
+- **404 on create.** `validateIngredientsExist` throws a bare 404 (no URN) when
+  a picked ingredient was deleted between pick and submit — the form reads it as
+  "One of the picked ingredients no longer exists."
+- **`IngredientPicker` lives in `features/ingredients`,** not recipes: it owns
+  the search endpoint, `normalizeName`, and the create-missing affordance.
+  Recipes consumes it through the barrel. `UNITS` was promoted to
+  `shared/lib/units.ts` on this second consumer.
+
 ## Decisions queued for later (with leaning)
 
-| When               | Decision      | Leaning                                                                             |
-| ------------------ | ------------- | ----------------------------------------------------------------------------------- |
-| Create-recipe form | form library  | react-hook-form + zod (schema validation, free types)                               |
-| Auth               | token storage | httpOnly cookie > localStorage (XSS); interceptor ready                             |
-| UI state pain      | store         | Zustand, smallest possible                                                          |
-| Deploy             | hosting       | static hosting + reverse proxy `/api`; `VITE_API_URL` only if proxy stops sufficing |
-| Errors             | UX            | route-level Error Boundaries + global Query error handler                           |
-| i18n               | PL/EN         | undecided; do not hardcode-scatter strings in shared components                     |
+| When          | Decision      | Leaning                                                                             |
+| ------------- | ------------- | ----------------------------------------------------------------------------------- |
+| Auth          | token storage | httpOnly cookie > localStorage (XSS); interceptor ready                             |
+| UI state pain | store         | Zustand, smallest possible                                                          |
+| Deploy        | hosting       | static hosting + reverse proxy `/api`; `VITE_API_URL` only if proxy stops sufficing |
+| Errors        | UX            | route-level Error Boundaries + global Query error handler                           |
+| i18n          | PL/EN         | undecided; do not hardcode-scatter strings in shared components                     |
