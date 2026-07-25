@@ -7,8 +7,8 @@ React SPA for the SoloCooking recipe app. Talks to the Spring Boot backend
 
 React 19, Vite 8, TypeScript, TanStack Query v5, React Router v7 (library
 mode), Tailwind CSS v4, shadcn/ui, axios, Vitest + React Testing Library +
-MSW. Architecture rules live in `ARCHITECTURE.md`, project-specific facts in
-`PROJECT_NOTES.md`.
+MSW. Architecture rules live in `ai-guidelines/ARCHITECTURE.md`, project-specific facts in
+`ai-guidelines/PROJECT_NOTES.md`.
 
 ## Requirements
 
@@ -48,5 +48,5 @@ interceptors apply to generated calls. Refresh the snapshot with
 ## Testing
 
 Vitest + React Testing Library, HTTP mocked at the network level with MSW
-(`src/test/msw`). Unmocked requests fail loudly. See `ARCHITECTURE.md` for
+(`src/test/msw`). Unmocked requests fail loudly. See `ai-guidelines/ARCHITECTURE.md` for
 test priorities.
