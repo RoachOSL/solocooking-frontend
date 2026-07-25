@@ -6,7 +6,11 @@ import { createBrowserRouter } from 'react-router'
 import App from './App'
 import { HomePage } from './HomePage'
 import { RouteErrorPage } from './RouteErrorPage'
-import { RecipeListPage, RecipeDetailPage } from '@/features/recipes'
+import {
+  RecipeListPage,
+  RecipeDetailPage,
+  RecipeFormPage,
+} from '@/features/recipes'
 import { IngredientListPage } from '@/features/ingredients'
 
 export const router = createBrowserRouter([
@@ -20,6 +24,12 @@ export const router = createBrowserRouter([
         path: 'recipes',
         element: <RecipeListPage />,
         handle: { title: 'Recipes' },
+      },
+      {
+        // Before `recipes/:id`, so `new` is matched as itself, not an id.
+        path: 'recipes/new',
+        element: <RecipeFormPage />,
+        handle: { title: 'New recipe' },
       },
       {
         path: 'recipes/:id',

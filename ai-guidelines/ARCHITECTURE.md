@@ -134,6 +134,29 @@ differ. Do not reach for the fancy per-action pattern before the floor exists.
   still reject. Closing on submit and reopening on error is a worse variant —
   it flickers and it is more code. Gate every close path while the request is
   in flight (see State placement above).
+- **Client validation derives from the contract; server field errors map back
+  onto fields.** A form's schema takes its limits from the spec-derived zod
+  schemas (`npm run generate` emits `__generated__/zod.gen.ts`) so most rejects
+  never reach the server and the limits cannot drift. Never restate a length cap
+  or pattern by hand — derive it and layer UX rules on top. When the server still
+  returns a field-keyed validation map, each entry is set on the matching form
+  field — not flattened into one generic message — and only genuinely unmapped
+  entries fall to a single summary alert. The shared error layer exposes the
+  field map (`AppError.fieldErrors`); translating it to the form library's field
+  paths is the call site's job. Client validation is a UX shortcut, never a
+  security boundary — the server stays the single source of truth, and only
+  shallow/format rules are derived (business rules like uniqueness live
+  server-side only).
+- **Layering onto a derived schema can only tighten, never loosen.** Zod schemas
+  are immutable; `.min()`/`.trim()` return a new schema carrying the generated
+  checks plus yours. So a _tightened_ contract propagates for free, while a
+  _relaxed_ one does not — the hand-written layer keeps enforcing the old rule
+  until someone removes it. After any `spec:update` that drops a `required` or
+  raises a cap, check the layers for a rule the contract no longer asks for.
+- **The spec carries rules, not wording.** OpenAPI has a field for `pattern`,
+  none for the message — a Java `@Pattern(message = ...)` never reaches the
+  client. Derived checks therefore report zod's raw text; supply the human
+  message where the check is layered (see `recipeSchema.ts` → `imageUrl`).
 - **Instant, low-risk actions (delete, toggle, reorder): optimistic update.**
   The UI applies the change immediately against the Query cache, the request
   flies in the background, and the change is rolled back from a snapshot only

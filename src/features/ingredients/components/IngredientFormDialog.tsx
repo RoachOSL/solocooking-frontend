@@ -21,6 +21,7 @@ import {
 } from '@/shared/components/ui/dialog'
 import { Badge } from '@/shared/components/ui/badge'
 import { FIELD_SHELL, Input } from '@/shared/components/ui/input'
+import { UNITS } from '@/shared/lib/units'
 import type { IngredientDto } from '@/shared/lib/api/__generated__'
 import {
   useCreateIngredient,
@@ -31,18 +32,6 @@ import { normalizeName } from '../normalizeName'
 
 // The contract accepts a name and nothing else. Photo and unit are laid out and
 // marked "Soon" rather than collected and silently dropped.
-const UNITS = [
-  'g',
-  'kg',
-  'ml',
-  'l',
-  'tsp',
-  'tbsp',
-  'cup',
-  'piece',
-  'pinch',
-] as const
-
 function FieldLabel({
   htmlFor,
   children,

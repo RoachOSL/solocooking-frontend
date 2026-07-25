@@ -4,38 +4,6 @@ export type ClientOptions = {
     baseURL: `${string}://${string}/api` | (string & {});
 };
 
-export type ProblemDetail = {
-    type?: string;
-    title?: string;
-    status?: number;
-    detail?: string;
-    instance?: string;
-    properties?: {
-        [key: string]: {
-            [key: string]: unknown;
-        };
-    };
-};
-
-export type BadRequestProblemDetail = {
-    type?: string;
-    title?: string;
-    status?: number;
-    detail?: string;
-    instance?: string;
-    properties?: {
-        [key: string]: {
-            [key: string]: unknown;
-        };
-    };
-    /**
-     * Validation messages keyed by request field
-     */
-    errors?: {
-        [key: string]: string;
-    };
-};
-
 export type UpdateRecipeIngredientRequest = {
     id?: string;
     ingredientId: string;
@@ -46,7 +14,7 @@ export type UpdateRecipeIngredientRequest = {
 
 export type UpdateRecipeRequest = {
     name: string;
-    imageUrl: string;
+    imageUrl?: string | null;
     description: string;
     sections: Array<UpdateRecipeSectionRequest>;
 };
@@ -60,7 +28,7 @@ export type UpdateRecipeSectionRequest = {
 export type RecipeDto = {
     id: string;
     name: string;
-    imageUrl: string;
+    imageUrl: string | null;
     description: string;
     sections: Array<RecipeSectionDto>;
     updatedAt: string;
@@ -92,7 +60,7 @@ export type CreateRecipeIngredientRequest = {
 
 export type CreateRecipeRequest = {
     name: string;
-    imageUrl: string;
+    imageUrl?: string | null;
     description: string;
     sections: Array<CreateRecipeSectionRequest>;
 };
@@ -130,7 +98,7 @@ export type PageResponseRecipeSummaryDto = {
 export type RecipeSummaryDto = {
     id: string;
     name: string;
-    imageUrl: string;
+    imageUrl: string | null;
     description: string;
     updatedAt: string;
     createdAt: string;
@@ -139,6 +107,28 @@ export type RecipeSummaryDto = {
 export type PageResponseIngredientDto = {
     content: Array<IngredientDto>;
     page: PageMetadata;
+};
+
+export type ProblemDetail = {
+    type?: string;
+    title?: string;
+    status?: number;
+    detail?: string;
+    instance?: string;
+};
+
+export type BadRequestProblemDetail = {
+    type?: string;
+    title?: string;
+    status?: number;
+    detail?: string;
+    instance?: string;
+    /**
+     * Validation messages keyed by request field
+     */
+    errors?: {
+        [key: string]: string;
+    };
 };
 
 export type DeleteRecipeData = {
@@ -237,6 +227,15 @@ export type GetRecipesData = {
     url: '/recipes';
 };
 
+export type GetRecipesErrors = {
+    /**
+     * Request validation failed
+     */
+    400: BadRequestProblemDetail;
+};
+
+export type GetRecipesError = GetRecipesErrors[keyof GetRecipesErrors];
+
 export type GetRecipesResponses = {
     /**
      * Recipes returned
@@ -294,6 +293,15 @@ export type GetIngredientsData = {
     };
     url: '/ingredients';
 };
+
+export type GetIngredientsErrors = {
+    /**
+     * Request validation failed
+     */
+    400: BadRequestProblemDetail;
+};
+
+export type GetIngredientsError = GetIngredientsErrors[keyof GetIngredientsErrors];
 
 export type GetIngredientsResponses = {
     /**

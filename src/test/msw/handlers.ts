@@ -4,11 +4,17 @@
 
 import { http, HttpResponse } from 'msw'
 import type {
+  CreateRecipeRequest,
   IngredientDto,
   PageResponseIngredientDto,
   PageResponseRecipeSummaryDto,
   RecipeSummaryDto,
 } from '@/shared/lib/api/__generated__'
+
+// Markers a test can post to exercise the two server-side failure paths without
+// a real backend.
+export const REJECTED_RECIPE_NAME = 'trigger-400'
+export const DELETED_INGREDIENT_ID = 'deleted-ingredient'
 
 const recipes: RecipeSummaryDto[] = [
   {
@@ -76,6 +82,42 @@ export const handlers = [
       page: { number: 0, size: 20, totalElements: 2, totalPages: 1 },
     }
     return HttpResponse.json(body)
+  }),
+
+  http.post('/api/recipes', async ({ request }) => {
+    const body = (await request.json()) as CreateRecipeRequest
+    // A picked ingredient was deleted between pick and submit: bare 404, no URN.
+    const usesDeleted = body.sections.some((section) =>
+      section.ingredients.some(
+        (ingredient) => ingredient.ingredientId === DELETED_INGREDIENT_ID,
+      ),
+    )
+    if (usesDeleted) {
+      return HttpResponse.json(
+        { detail: 'Ingredient not found.' },
+        { status: 404 },
+      )
+    }
+    // Reserved name drives the 400 field-error path.
+    if (body.name === REJECTED_RECIPE_NAME) {
+      return HttpResponse.json(
+        {
+          title: 'Bad Request',
+          status: 400,
+          errors: { name: 'That name is not allowed.' },
+        },
+        { status: 400 },
+      )
+    }
+    const created: RecipeSummaryDto = {
+      id: `generated-${body.name}`,
+      name: body.name,
+      imageUrl: body.imageUrl ?? null,
+      description: body.description,
+      createdAt: '2026-07-25T10:00:00Z',
+      updatedAt: '2026-07-25T10:00:00Z',
+    }
+    return HttpResponse.json(created, { status: 201 })
   }),
 
   http.get('/api/ingredients', ({ request }) => {
