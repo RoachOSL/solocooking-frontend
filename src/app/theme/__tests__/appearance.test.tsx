@@ -2,33 +2,13 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
-import { fireEvent, render, screen } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { fireEvent, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import App from '../../App'
+import { openPage } from '@/test/openPage'
 
 // Palette and theme are paired: soloCookingSystem has no light mode, so
 // entering it forces dark and going light drops it. Break the pairing and the
 // app reaches a state whose tokens do not exist in src/index.css.
-
-function renderApp() {
-  const router = createMemoryRouter(
-    [
-      {
-        path: '/',
-        element: <App />,
-        children: [{ index: true, element: null }],
-      },
-    ],
-    { initialEntries: ['/'] },
-  )
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
-}
 
 function setAppearance(palette: string, theme: 'light' | 'dark') {
   localStorage.setItem('palette', palette)
@@ -47,9 +27,9 @@ describe('palette and theme pairing', () => {
     root.dataset.palette = 'ember'
   })
 
-  it('the pot enters the system palette and forces dark', () => {
+  it('the pot enters the system palette and forces dark', async () => {
     setAppearance('ember', 'light')
-    renderApp()
+    await openPage('/')
 
     fireEvent.click(pot())
 
@@ -58,9 +38,9 @@ describe('palette and theme pairing', () => {
     expect(localStorage.getItem('theme')).toBe('dark')
   })
 
-  it('the pot returns to ember and leaves the theme alone', () => {
+  it('the pot returns to ember and leaves the theme alone', async () => {
     setAppearance('soloCookingSystem', 'dark')
-    renderApp()
+    await openPage('/')
 
     fireEvent.click(pot())
 
@@ -68,9 +48,9 @@ describe('palette and theme pairing', () => {
     expect(root.classList.contains('dark')).toBe(true)
   })
 
-  it('switching to light drops the system palette', () => {
+  it('switching to light drops the system palette', async () => {
     setAppearance('soloCookingSystem', 'dark')
-    renderApp()
+    await openPage('/')
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Switch to light mode' }),
@@ -81,9 +61,9 @@ describe('palette and theme pairing', () => {
     expect(localStorage.getItem('palette')).toBe('ember')
   })
 
-  it('switching to dark keeps the current palette', () => {
+  it('switching to dark keeps the current palette', async () => {
     setAppearance('ember', 'light')
-    renderApp()
+    await openPage('/')
 
     fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }))
 

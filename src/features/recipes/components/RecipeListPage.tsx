@@ -3,7 +3,7 @@
  */
 
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import {
   Card,
@@ -58,7 +58,11 @@ export function RecipeListPage() {
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {data.content.map((recipe) => (
               <li key={recipe.id}>
-                <Link to={`/recipes/${recipe.id}`} className="block h-full">
+                <Link
+                  to="/recipes/$recipeId"
+                  params={{ recipeId: recipe.id }}
+                  className="block h-full"
+                >
                   <Card className="h-full transition-colors hover:border-ring">
                     {recipe.imageUrl && (
                       <img

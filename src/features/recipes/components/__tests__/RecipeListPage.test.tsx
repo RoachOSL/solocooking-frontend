@@ -2,30 +2,15 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
-import { render, screen } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router'
+import { screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { server } from '@/test/msw/server'
-import { RecipeListPage } from '../RecipeListPage'
-
-function renderPage() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
-        <RecipeListPage />
-      </MemoryRouter>
-    </QueryClientProvider>,
-  )
-}
+import { openPage } from '@/test/openPage'
 
 describe('RecipeListPage', () => {
   it('renders recipes from the API', async () => {
-    renderPage()
+    await openPage('/recipes')
 
     expect(await screen.findByText('Pancakes')).toBeInTheDocument()
     expect(screen.getByText('Tomato Soup')).toBeInTheDocument()
@@ -37,7 +22,7 @@ describe('RecipeListPage', () => {
         HttpResponse.json({ detail: 'boom' }, { status: 500 }),
       ),
     )
-    renderPage()
+    await openPage('/recipes')
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent(

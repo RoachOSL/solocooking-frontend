@@ -5,8 +5,8 @@ React SPA for the SoloCooking recipe app. Talks to the Spring Boot backend
 
 ## Stack
 
-React 19, Vite 8, TypeScript, TanStack Query v5, React Router v7 (library
-mode), Tailwind CSS v4, shadcn/ui, axios, Vitest + React Testing Library +
+React 19, Vite 8, TypeScript, TanStack Query v5, TanStack Router v1,
+Tailwind CSS v4, shadcn/ui, axios, Vitest + React Testing Library +
 MSW. The architecture and the project's decisions are in [AGENTS.md](AGENTS.md).
 
 ## Requirements
