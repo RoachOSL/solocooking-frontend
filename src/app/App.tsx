@@ -3,11 +3,14 @@
  */
 
 import { Link, Outlet } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { PAGE_CONTAINER } from '@/shared/components/PageSection'
 import { Badge } from '@/shared/components/ui/badge'
 import { Toaster } from '@/shared/components/ui/sonner'
+import { APP_NAME } from '@/shared/lib/appName'
 import { cn } from '@/shared/lib/utils'
 import { GlobalLoadingBar } from './GlobalLoadingBar'
+import { LanguageToggle } from './LanguageToggle'
 import { CookEasterEgg } from './theme/CookEasterEgg'
 import { Embers } from './theme/Embers'
 import { EmbersToggle } from './theme/EmbersToggle'
@@ -24,6 +27,7 @@ const NAV_LINK = {
 const EXACT = { exact: true }
 
 export function App() {
+  const { t } = useTranslation()
   const appearance = useAppearance()
   const { mainRef, announcement } = usePageAnnouncement()
 
@@ -42,20 +46,21 @@ export function App() {
           <span className="flex items-center gap-2">
             <CookEasterEgg onCook={appearance.togglePalette} />
             <Link to="/" className="text-lg font-bold">
-              SoloCooking
+              {APP_NAME}
             </Link>
           </span>
           <Link to="/" activeOptions={EXACT} {...NAV_LINK}>
-            Home
+            {t('pageTitle.home')}
           </Link>
           <Link to="/recipes" {...NAV_LINK}>
-            Recipes
+            {t('pageTitle.recipes')}
           </Link>
           <Link to="/ingredients" {...NAV_LINK}>
-            Ingredients
+            {t('pageTitle.ingredients')}
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            <Badge>Chef Lv. 3</Badge>
+            <Badge>{t('shell.chefLevel')}</Badge>
+            <LanguageToggle />
             <EmbersToggle
               enabled={appearance.areEmbersEnabled}
               onToggle={appearance.toggleEmbers}
@@ -79,7 +84,10 @@ export function App() {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-48 bg-[radial-gradient(ellipse_at_bottom,color-mix(in_oklab,var(--color-primary)_16%,transparent),transparent_72%)]"
       />
-      <Toaster theme={appearance.theme} />
+      <Toaster
+        theme={appearance.theme}
+        containerAriaLabel={t('common.notifications')}
+      />
       <div aria-live="polite" aria-atomic className="sr-only">
         {announcement}
       </div>

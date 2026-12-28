@@ -3,6 +3,7 @@
  */
 
 import type { Ref } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Check, Plus } from 'lucide-react'
 import { FormError } from '@/shared/components/Field'
 import { LoadError } from '@/shared/components/LoadError'
@@ -29,6 +30,7 @@ export function IngredientPicker({
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedby,
 }: IngredientPickerProps) {
+  const { t } = useTranslation()
   const picker = useIngredientPicker({ value, onChange })
   const listId = `${id}-listbox`
   const addErrorId = `${id}-add-error`
@@ -67,7 +69,7 @@ export function IngredientPicker({
           autoComplete="off"
           value={picker.query}
           maxLength={INGREDIENT_NAME_MAX_LENGTH}
-          placeholder="Search an ingredient…"
+          placeholder={t('ingredientPicker.placeholder')}
           className={cn(value && 'pr-9')}
           onChange={(event) => picker.changeQuery(event.target.value)}
           onFocus={picker.open}
@@ -86,7 +88,11 @@ export function IngredientPicker({
             className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-md border bg-card p-1 shadow-lg"
           >
             {picker.isListShown && (
-              <ul id={listId} role="listbox" aria-label="Ingredients">
+              <ul
+                id={listId}
+                role="listbox"
+                aria-label={t('ingredientPicker.list')}
+              >
                 {picker.results.map((ingredient, index) => (
                   <li
                     key={ingredient.id}
@@ -123,8 +129,10 @@ export function IngredientPicker({
                   >
                     <Plus aria-hidden className="size-4 shrink-0" />
                     {picker.isAdding
-                      ? 'Adding…'
-                      : `Add “${picker.normalizedName}”`}
+                      ? t('ingredientPicker.adding')
+                      : t('ingredientPicker.add', {
+                          name: picker.normalizedName,
+                        })}
                   </li>
                 )}
               </ul>
@@ -135,7 +143,11 @@ export function IngredientPicker({
                 role="status"
                 className="px-2 py-1.5 text-sm text-muted-foreground"
               >
-                {picker.isRetryingSearch ? 'Still searching…' : 'No matches.'}
+                {t(
+                  picker.isRetryingSearch
+                    ? 'ingredientPicker.stillSearching'
+                    : 'ingredientPicker.noMatches',
+                )}
               </p>
             )}
 

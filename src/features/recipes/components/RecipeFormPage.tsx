@@ -2,6 +2,7 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
+import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
 import { Field, FormError } from '@/shared/components/Field'
 import { PageSection } from '@/shared/components/PageSection'
@@ -13,23 +14,28 @@ import { SectionCard } from './SectionCard'
 import { useRecipeForm } from './useRecipeForm'
 
 export function RecipeFormPage() {
+  const { t } = useTranslation()
   const { register, control, errors, sections, isSaving, submit, cancel } =
     useRecipeForm()
 
   return (
     <PageSection>
-      <h1 className="text-3xl font-semibold tracking-tight">New recipe</h1>
-      <p className="mt-2 text-muted-foreground">
-        Name it, show it off, and lay out what goes in — section by section.
-      </p>
+      <h1 className="text-3xl font-semibold tracking-tight">
+        {t('recipeForm.title')}
+      </h1>
+      <p className="mt-2 text-muted-foreground">{t('recipeForm.intro')}</p>
 
       <form onSubmit={submit} className="mt-8 space-y-6">
         <div className="space-y-5 rounded-lg border bg-card p-4 shadow-card">
-          <Field id="name" label="Name" error={errors.name?.message}>
+          <Field
+            id="name"
+            label={t('common.name')}
+            error={errors.name?.message}
+          >
             {(controlProps) => (
               <Input
                 {...controlProps}
-                placeholder="Weeknight tomato pasta"
+                placeholder={t('recipeForm.namePlaceholder')}
                 maxLength={RECIPE_MAX_LENGTHS.name}
                 autoFocus
                 {...register('name')}
@@ -39,7 +45,7 @@ export function RecipeFormPage() {
 
           <Field
             id="imageUrl"
-            label="Image URL (optional)"
+            label={t('recipeForm.imageUrl')}
             error={errors.imageUrl?.message}
           >
             {(controlProps) => (
@@ -55,14 +61,14 @@ export function RecipeFormPage() {
 
           <Field
             id="description"
-            label="Description"
+            label={t('recipeForm.description')}
             error={errors.description?.message}
           >
             {(controlProps) => (
               <textarea
                 {...controlProps}
                 rows={3}
-                placeholder="What makes this one worth cooking?"
+                placeholder={t('recipeForm.descriptionPlaceholder')}
                 maxLength={RECIPE_MAX_LENGTHS.description}
                 className={cn(FIELD_SHELL, 'h-auto py-2')}
                 {...register('description')}
@@ -93,14 +99,14 @@ export function RecipeFormPage() {
           onClick={() => sections.append(EMPTY_SECTION)}
         >
           <Plus aria-hidden />
-          Add section
+          {t('recipeForm.addSection')}
         </Button>
 
         <FormError message={errors.root?.message} />
 
         <div className="flex items-center gap-3 border-t pt-6">
           <Button type="submit" disabled={isSaving}>
-            {isSaving ? 'Saving…' : 'Save recipe'}
+            {t(isSaving ? 'common.saving' : 'recipeForm.save')}
           </Button>
           <Button
             type="button"
@@ -108,7 +114,7 @@ export function RecipeFormPage() {
             disabled={isSaving}
             onClick={cancel}
           >
-            Cancel
+            {t('common.cancel')}
           </Button>
         </div>
       </form>

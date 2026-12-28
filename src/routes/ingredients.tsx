@@ -7,5 +7,5 @@ import { IngredientListPage } from '@/features/ingredients/components/Ingredient
 
 export const Route = createFileRoute('/ingredients')({
   component: IngredientListPage,
-  staticData: { title: 'Ingredients' },
+  staticData: { title: 'ingredients' },
 })

@@ -2,6 +2,7 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/components/ui/button'
 
 interface ListPaginationProps {
@@ -17,6 +18,8 @@ export function ListPagination({
   totalPages,
   onPageChange,
 }: ListPaginationProps) {
+  const { t } = useTranslation()
+
   return (
     <div className="mt-6 flex items-center justify-between">
       <Button
@@ -24,17 +27,20 @@ export function ListPagination({
         disabled={page === 0}
         onClick={() => onPageChange(page - 1)}
       >
-        Previous
+        {t('common.previous')}
       </Button>
       <span className="text-sm text-muted-foreground">
-        Page {shownPage + 1} of {Math.max(1, totalPages)}
+        {t('common.pageOf', {
+          page: shownPage + 1,
+          totalPages: Math.max(1, totalPages),
+        })}
       </span>
       <Button
         variant="outline"
         disabled={page >= totalPages - 1}
         onClick={() => onPageChange(page + 1)}
       >
-        Next
+        {t('common.next')}
       </Button>
     </div>
   )

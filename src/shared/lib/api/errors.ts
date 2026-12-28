@@ -3,32 +3,40 @@
  */
 
 import { isAxiosError } from 'axios'
+import type { en } from '@/shared/i18n/en'
+import { i18n } from '@/shared/i18n/i18n'
 import { ResponseError } from './__generated__/.kubb/client'
 
+type ErrorTextKey = keyof typeof en.errors
+
 export class AppError extends Error {
+  readonly textKey: ErrorTextKey
   readonly status?: number
   readonly type?: string
   readonly fieldErrors?: Record<string, string>
 
   constructor(
-    message: string,
+    textKey: ErrorTextKey,
     status?: number,
     type?: string,
     fieldErrors?: Record<string, string>,
   ) {
-    super(message)
+    super()
     this.name = 'AppError'
+    this.textKey = textKey
     this.status = status
     this.type = type
     this.fieldErrors = fieldErrors
   }
+
+  override get message() {
+    return i18n.t(`errors.${this.textKey}`)
+  }
 }
 
-const MESSAGE_BY_TYPE: Record<string, string> = {
-  'urn:solocooking:error:ingredient-already-exists':
-    'That name is already taken.',
-  'urn:solocooking:error:ingredient-in-use':
-    'A recipe uses this ingredient, so it cannot be deleted.',
+const TEXT_KEY_BY_TYPE: Record<string, ErrorTextKey> = {
+  'urn:solocooking:error:ingredient-already-exists': 'ingredientAlreadyExists',
+  'urn:solocooking:error:ingredient-in-use': 'ingredientInUse',
 }
 
 function problemType(data: unknown): string | undefined {
@@ -62,43 +70,33 @@ export function toAppError(error: unknown): AppError {
   }
 
   if (isAxiosError(error)) {
-    return new AppError(
-      'Cannot reach the server. Check your connection and try again.',
-    )
+    return new AppError('unreachable')
   }
 
   if (ResponseError.is(error)) {
     const { status, data } = error
     const type = problemType(data)
-    const known = type ? MESSAGE_BY_TYPE[type] : undefined
+    const known = type ? TEXT_KEY_BY_TYPE[type] : undefined
     if (known) {
       return new AppError(known, status, type)
     }
 
     if (status === 404) {
-      return new AppError('The requested resource was not found.', status, type)
+      return new AppError('notFound', status, type)
     }
     if (status === 409) {
-      return new AppError(
-        'That change conflicts with what the server already holds.',
-        status,
-        type,
-      )
+      return new AppError('conflict', status, type)
     }
     if (status >= 500) {
-      return new AppError(
-        'The server ran into a problem. Please try again later.',
-        status,
-        type,
-      )
+      return new AppError('serverFailed', status, type)
     }
     return new AppError(
-      'The request could not be completed.',
+      'rejected',
       status,
       type,
       status === 400 ? problemFieldErrors(data) : undefined,
     )
   }
 
-  return new AppError('Something went wrong. Please try again.')
+  return new AppError('unexpected')
 }

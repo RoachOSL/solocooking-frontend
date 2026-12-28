@@ -2,6 +2,7 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
+import { useTranslation } from 'react-i18next'
 import { ImagePlus } from 'lucide-react'
 import { Field, FormError } from '@/shared/components/Field'
 import { Button, buttonVariants } from '@/shared/components/ui/button'
@@ -33,9 +34,12 @@ export function IngredientFormDialog({
   ingredient,
   initialName = '',
 }: IngredientFormDialogProps) {
+  const { t } = useTranslation()
   const form = useIngredientForm({ ingredient, initialName, onClose })
   const isEditing = ingredient !== undefined
-  const submitLabel = isEditing ? 'Save changes' : 'Add ingredient'
+  const submitLabel = t(
+    isEditing ? 'ingredientForm.save' : 'ingredientForm.add',
+  )
 
   return (
     <Dialog
@@ -49,27 +53,31 @@ export function IngredientFormDialog({
       <DialogContent showCloseButton={!form.isSaving}>
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? 'Edit ingredient' : 'New ingredient'}
+            {t(
+              isEditing
+                ? 'ingredientForm.editTitle'
+                : 'ingredientForm.newTitle',
+            )}
           </DialogTitle>
-          <DialogDescription>
-            The catalog stores a name today. The rest is laid out for when it
-            stores more.
-          </DialogDescription>
+          <DialogDescription>{t('ingredientForm.intro')}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={form.submit} className="space-y-5">
           <Field
             id="ingredient-name"
-            label="Name"
+            label={t('common.name')}
             error={form.errors.name?.message}
-            hint={form.savedName && `Saved as ${form.savedName}`}
+            hint={
+              form.savedName &&
+              t('ingredientForm.savedAs', { name: form.savedName })
+            }
           >
             {(controlProps) => (
               <Input
                 {...controlProps}
                 maxLength={INGREDIENT_NAME_MAX_LENGTH}
                 autoFocus
-                placeholder="Smoked paprika"
+                placeholder={t('ingredientForm.namePlaceholder')}
                 {...form.register('name')}
               />
             )}
@@ -77,9 +85,9 @@ export function IngredientFormDialog({
 
           <Field
             id="ingredient-photo"
-            label="Photo"
+            label={t('ingredientForm.photo')}
             isComingSoon
-            hint="Previewed here only — the catalog has nowhere to store it yet."
+            hint={t('ingredientForm.photoHint')}
           >
             {(controlProps) => (
               <div className="relative flex items-center gap-4">
@@ -113,7 +121,7 @@ export function IngredientFormDialog({
                     'cursor-pointer peer-focus-visible:border-ring peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring',
                   )}
                 >
-                  Choose photo
+                  {t('ingredientForm.choosePhoto')}
                 </label>
               </div>
             )}
@@ -121,16 +129,16 @@ export function IngredientFormDialog({
 
           <Field
             id="ingredient-unit"
-            label="Default unit"
+            label={t('ingredientForm.defaultUnit')}
             isComingSoon
-            hint="Recipes carry their own unit per ingredient. This would only preselect it."
+            hint={t('ingredientForm.defaultUnitHint')}
           >
             {(controlProps) => (
               <select {...controlProps} className={FIELD_SHELL}>
-                <option value="">No default</option>
+                <option value="">{t('ingredientForm.noDefaultUnit')}</option>
                 {UNITS.map((unit) => (
                   <option key={unit} value={unit}>
-                    {unit}
+                    {t(`units.${unit}`)}
                   </option>
                 ))}
               </select>
@@ -148,7 +156,11 @@ export function IngredientFormDialog({
                 disabled={form.isSaving}
                 onClick={form.deleteIngredient}
               >
-                {form.isConfirmingDelete ? 'Confirm delete' : 'Delete'}
+                {t(
+                  form.isConfirmingDelete
+                    ? 'ingredientForm.confirmDelete'
+                    : 'ingredientForm.delete',
+                )}
               </Button>
             )}
             <Button
@@ -157,10 +169,10 @@ export function IngredientFormDialog({
               disabled={form.isSaving}
               onClick={onClose}
             >
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" disabled={!form.canSave}>
-              {form.isSaving ? 'Saving…' : submitLabel}
+              {form.isSaving ? t('common.saving') : submitLabel}
             </Button>
           </DialogFooter>
         </form>

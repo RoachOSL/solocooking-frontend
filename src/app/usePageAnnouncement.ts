@@ -4,9 +4,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useMatches, useRouterState } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { APP_NAME } from '@/shared/lib/appName'
 
 export function usePageAnnouncement() {
-  const title = useMatches().at(-1)?.staticData.title
+  const { t } = useTranslation()
+  const titleKey = useMatches().at(-1)?.staticData.title
+  const title = titleKey && t(`pageTitle.${titleKey}`)
   const shownPath = useRouterState({
     select: (state) => state.resolvedLocation?.pathname,
   })
@@ -15,7 +19,7 @@ export function usePageAnnouncement() {
   const [announcement, setAnnouncement] = useState('')
 
   useEffect(() => {
-    document.title = title ? `${title} · SoloCooking` : 'SoloCooking'
+    document.title = title ? `${title} · ${APP_NAME}` : APP_NAME
   }, [title])
 
   useEffect(() => {
@@ -24,9 +28,9 @@ export function usePageAnnouncement() {
     previousPath.current = shownPath
     if (isPageChange) {
       mainRef.current?.focus()
-      setAnnouncement(title ?? 'Page changed')
+      setAnnouncement(title ?? t('shell.pageChanged'))
     }
-  }, [shownPath, title])
+  }, [shownPath, title, t])
 
   return { mainRef, announcement }
 }

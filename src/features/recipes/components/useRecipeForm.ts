@@ -5,6 +5,7 @@
 import { useBlocker, useNavigate } from '@tanstack/react-router'
 import { useFieldArray, useForm, type FieldPath } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslation } from 'react-i18next'
 import { toAppError } from '@/shared/lib/api/errors'
 import { useCreateRecipe } from '../api/useCreateRecipe'
 import {
@@ -20,6 +21,7 @@ function toFieldPath(serverKey: string) {
 }
 
 export function useRecipeForm() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const create = useCreateRecipe()
   const {
@@ -49,8 +51,7 @@ export function useRecipeForm() {
     const { status, message, fieldErrors } = toAppError(error)
     if (status === 404) {
       setError('root', {
-        message:
-          'One of the picked ingredients no longer exists. Refresh the picker and try again.',
+        message: t('recipeForm.errors.ingredientGone'),
       })
       return
     }

@@ -8,7 +8,7 @@ The files are in `D:/Projekty/agent-kit`: `rules/domains/frontend.md`, then `rul
 
 ## Versions
 
-React 19, TypeScript 6, Vite 8, Vitest 5, Tailwind CSS 4, TanStack Query 5, TanStack Router 1, Zod 4, shadcn/ui (`new-york`, `neutral`). Exact versions are in `package-lock.json`, and the Node version is in `.nvmrc`.
+React 19, TypeScript 6, Vite 8, Vitest 5, Tailwind CSS 4, TanStack Query 5, TanStack Router 1, Zod 4, i18next 27, shadcn/ui (`new-york`, `neutral`). Exact versions are in `package-lock.json`, and the Node version is in `.nvmrc`.
 
 ## Build, test, format
 
@@ -25,12 +25,6 @@ The scripts are listed in the [README](README.md#scripts). One test file: `npm t
 
 ## Differences from the shared rules
 
-What this project does today. Follow it in new code, and do not migrate any of it as a side effect of another task.
-
-| Shared rule                                                                                 | Here                                                                |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Every text goes through the translation layer (`domains/frontend.md`, Internationalization) | The interface is in English only, with the texts in the components. |
-
 Browser tests use only made-up answers (`npm run e2e`). Tests on the real backend, which the shared rules ask for, are planned but do not exist yet.
 
 ## Architecture
@@ -45,11 +39,21 @@ Browser tests use only made-up answers (`npm run e2e`). Tests on the real backen
 - `src/shared/lib/api/client.ts` configures the one generated client: the address, a timeout, so that a stalled request ends as an error, and the change of every failure into an `AppError`. `queryClient.ts` imports it, and without that import requests go to the wrong address.
 - The client uses the relative address `/api`. A full address would bypass the Vite proxy and the MSW handlers in tests.
 - Response fields marked `required` are always present, but can still be null, such as `RecipeDTO.imageUrl`.
-- `src/shared/lib/api/errors.ts` builds the `AppError`, although the generated types name `ResponseError`. It recognizes an error by the `type` of the Problem Details answer, never by the wording of `detail`. A 400 carries `fieldErrors`: one text per field, without a `code`.
+- `src/shared/lib/api/errors.ts` builds the `AppError`, which holds the key of its text and words it when shown, although the generated types name `ResponseError`. It recognizes an error by the `type` of the Problem Details answer, never by the wording of `detail`. A 400 carries `fieldErrors`: one text per field, without a `code`.
+
+### Texts and languages
+
+- **The languages are English, which is the source and the fallback, and Polish.** The texts are in `en.ts` and `pl.ts` in `src/shared/i18n`. Add a text to both: the build fails when `pl.ts` misses a key or `t()` gets an unknown one, and a test compares the placeholders.
+- ESLint reports a text written directly in a component. It does not see texts in `.ts` files or in a constant, so check those yourself.
+- The first visit follows the language of the browser, and the button in the header saves the choice in `localStorage`.
+- Outside components use `i18n.t` at the moment when the text is needed, never while a module loads, or it stays in the first language. That is why the messages in `recipeSchema.ts` are functions.
+- `formatDate` in `i18n.ts` words every date, in the time zone `Europe/Warsaw`.
+- Units are translated only on screen. The backend gets the values from `src/shared/lib/units.ts`.
+- Names of recipes and ingredients are data and are not translated. Field errors from the backend stay in English until it sends a `code` with them.
 
 ### Results of changes
 
-- **The result of every mutation is reported in one place, the `MutationCache` in `src/shared/lib/api/queryClient.ts`.** The mutation only sets its `meta`: `successMessage` shows a toast, and `toastError: false` turns off the error toast where the form shows the error itself. It works also when the component that started the change is already gone, which `onError` of `mutate` does not.
+- **The result of every mutation is reported in one place, the `MutationCache` in `src/shared/lib/api/queryClient.ts`.** The mutation only sets its `meta`: `successMessage`, a key from `success` in the texts, shows a toast, and `toastError: false` turns off the error toast where the form shows the error itself. It works also when the component that started the change is already gone, which `onError` of `mutate` does not.
 - Creating and editing keep the form open until success. Deleting an ingredient is optimistic: the row disappears at once and comes back with a toast when the server refuses.
 
 ### Forms
@@ -73,7 +77,7 @@ Browser tests use only made-up answers (`npm run e2e`). Tests on the real backen
 - A control that must look like the text input uses `FIELD_SHELL` from `ui/input.tsx` instead of a copy of its classes.
 - **A full page of a list ends on a full row at every screen width**, so the page size divides by every number of columns. For ingredients this is in `src/features/ingredients/catalogGrid.ts`, for recipes in `RecipeListPage.tsx`, both with a test.
 - `GlobalLoadingBar` is the only global sign of loading, and covers every request by itself. Lists keep the previous results on screen, dimmed, while new ones load.
-- Every route sets `staticData.title`, and the types require it. The shell uses it for the page title and to announce the page to a screen reader.
+- Every route sets `staticData.title`, a key from `pageTitle` in the texts, and the types require it. The shell uses it for the page title and to announce the page to a screen reader.
 - The home page shows made-up data below its first section and sends no requests. The chef level in the header is made up too.
 - `scrollbar-gutter: stable` in `src/index.css` keeps the page from jumping sideways between a short and a long route.
 

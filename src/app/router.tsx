@@ -3,6 +3,7 @@
  */
 
 import { createRouter, type RouterHistory } from '@tanstack/react-router'
+import type { en } from '@/shared/i18n/en'
 import { routeTree } from '../routeTree.gen'
 import { RouteErrorPage } from './RouteErrorPage'
 
@@ -21,6 +22,6 @@ declare module '@tanstack/react-router' {
     router: ReturnType<typeof createAppRouter>
   }
   interface StaticDataRouteOption {
-    title: string
+    title: keyof typeof en.pageTitle
   }
 }

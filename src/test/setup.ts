@@ -4,6 +4,7 @@
 
 import '@testing-library/jest-dom/vitest'
 import { afterAll, afterEach, beforeAll } from 'vitest'
+import { i18n } from '@/shared/i18n/i18n'
 import { fakeBackend } from './msw/handlers'
 import { server } from './msw/server'
 
@@ -27,7 +28,8 @@ window.ResizeObserver = class {
 window.scrollTo = () => {}
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterEach(() => {
+afterEach(async () => {
+  await i18n.changeLanguage('en')
   server.resetHandlers()
   fakeBackend.reset()
 })

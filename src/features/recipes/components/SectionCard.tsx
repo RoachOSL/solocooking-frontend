@@ -8,6 +8,7 @@ import {
   type FieldErrors,
   type UseFormRegister,
 } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { Plus, Trash2 } from 'lucide-react'
 import { Field, FormError } from '@/shared/components/Field'
 import { Button } from '@/shared/components/ui/button'
@@ -37,12 +38,13 @@ export function SectionCard({
   canRemove,
   onRemove,
 }: SectionCardProps) {
+  const { t } = useTranslation()
   const rows = useFieldArray({
     control,
     name: `sections.${index}.ingredients`,
   })
   const sectionErrors = errors.sections?.[index]
-  const label = `Section ${index + 1}`
+  const label = t('recipeForm.section', { number: index + 1 })
 
   return (
     <fieldset className="rounded-lg border bg-card p-4 shadow-card">
@@ -57,7 +59,7 @@ export function SectionCard({
             {(controlProps) => (
               <Input
                 {...controlProps}
-                placeholder="Dough, Sauce, Topping…"
+                placeholder={t('recipeForm.sectionPlaceholder')}
                 maxLength={RECIPE_MAX_LENGTHS.sectionName}
                 {...register(`sections.${index}.name`)}
               />
@@ -69,7 +71,7 @@ export function SectionCard({
           variant="outline"
           size="icon"
           className="mt-6.5"
-          aria-label="Remove section"
+          aria-label={t('recipeForm.removeSection')}
           disabled={!canRemove}
           onClick={onRemove}
         >
@@ -102,7 +104,7 @@ export function SectionCard({
         onClick={() => rows.append(EMPTY_INGREDIENT)}
       >
         <Plus aria-hidden />
-        Add ingredient
+        {t('recipeForm.addIngredient')}
       </Button>
     </fieldset>
   )

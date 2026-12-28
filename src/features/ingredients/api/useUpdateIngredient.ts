@@ -10,7 +10,7 @@ export function useUpdateIngredient() {
   const invalidate = useInvalidateIngredients()
   return useMutation({
     ...updateIngredientMutationOptions(),
-    meta: { successMessage: 'Ingredient updated', toastError: false },
+    meta: { successMessage: 'ingredientUpdated', toastError: false },
     onSuccess: invalidate,
   })
 }

@@ -9,6 +9,7 @@ import {
   type FieldErrors,
   type UseFormRegister,
 } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { Trash2 } from 'lucide-react'
 import { Field } from '@/shared/components/Field'
 import { Button } from '@/shared/components/ui/button'
@@ -41,6 +42,7 @@ export function IngredientRow({
   canRemove,
   onRemove,
 }: IngredientRowProps) {
+  const { t } = useTranslation()
   const [selected, setSelected] = useState<IngredientDTO | null>(null)
   const path = `sections.${sectionIndex}.ingredients.${index}` as const
   const rowErrors = errors.sections?.[sectionIndex]?.ingredients?.[index]
@@ -50,7 +52,7 @@ export function IngredientRow({
       <div className="grid gap-3 sm:grid-cols-[1fr_7rem_8rem_auto]">
         <Field
           id={`${path}.ingredientId`}
-          label="Ingredient"
+          label={t('recipeForm.ingredient')}
           error={rowErrors?.ingredientId?.message}
         >
           {(controlProps) => (
@@ -74,7 +76,7 @@ export function IngredientRow({
 
         <Field
           id={`${path}.amount`}
-          label="Amount"
+          label={t('recipeForm.amount')}
           error={rowErrors?.amount?.message}
         >
           {(controlProps) => (
@@ -92,7 +94,7 @@ export function IngredientRow({
 
         <Field
           id={`${path}.unit`}
-          label="Unit"
+          label={t('recipeForm.unit')}
           error={rowErrors?.unit?.message}
         >
           {(controlProps) => (
@@ -102,11 +104,11 @@ export function IngredientRow({
               {...register(`${path}.unit`)}
             >
               <option value="" disabled>
-                Unit
+                {t('recipeForm.unit')}
               </option>
               {UNITS.map((unit) => (
                 <option key={unit} value={unit}>
-                  {unit}
+                  {t(`units.${unit}`)}
                 </option>
               ))}
             </select>
@@ -118,7 +120,7 @@ export function IngredientRow({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Remove ingredient"
+            aria-label={t('recipeForm.removeIngredient')}
             disabled={!canRemove}
             onClick={onRemove}
           >
@@ -130,13 +132,13 @@ export function IngredientRow({
       <div className="mt-3">
         <Field
           id={`${path}.note`}
-          label="Note (optional)"
+          label={t('recipeForm.note')}
           error={rowErrors?.note?.message}
         >
           {(controlProps) => (
             <Input
               {...controlProps}
-              placeholder="finely chopped"
+              placeholder={t('recipeForm.notePlaceholder')}
               maxLength={RECIPE_MAX_LENGTHS.note}
               {...register(`${path}.note`)}
             />

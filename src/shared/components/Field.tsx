@@ -3,6 +3,7 @@
  */
 
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/shared/components/ui/badge'
 
 interface FieldControlProps {
@@ -28,6 +29,7 @@ export function Field({
   isComingSoon = false,
   children,
 }: FieldProps) {
+  const { t } = useTranslation()
   const errorId = `${id}-error`
   const hintId = `${id}-hint`
   const describedBy = [error && errorId, hint && hintId]
@@ -40,7 +42,7 @@ export function Field({
         <label htmlFor={id} className="text-sm font-medium">
           {label}
         </label>
-        {isComingSoon && <Badge>Soon</Badge>}
+        {isComingSoon && <Badge>{t('common.soon')}</Badge>}
       </div>
       {children({
         id,

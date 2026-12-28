@@ -87,6 +87,49 @@ test('adds, renames and deletes an ingredient', async ({ page }) => {
   ).toBeHidden()
 })
 
+test.describe('in Polish', () => {
+  test.use({ locale: 'pl-PL' })
+
+  test('walks through every page and a failed form', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'pl')
+    await expect(page.getByText('Zadanie dnia')).toBeVisible()
+    await expectNoSidewaysScroll(page)
+
+    await page.getByRole('link', { name: 'Przeglądaj przepisy' }).click()
+    await expect(pageHeading(page, 'Przepisy')).toBeVisible()
+    await expect(
+      page.getByText(/^Zmieniony \d{1,2} \p{L}+ \d{4}$/u).first(),
+    ).toBeVisible()
+    await expectNoSidewaysScroll(page)
+
+    await page.getByRole('link', { name: 'Nowy przepis' }).click()
+    await expect(pageHeading(page, 'Nowy przepis')).toBeVisible()
+    await page.getByRole('button', { name: 'Zapisz przepis' }).click()
+    await expect(page.getByText('Podaj nazwę', { exact: true })).toBeVisible()
+    await page.getByLabel('Jednostka').selectOption({ label: 'łyżka' })
+    await expect(page.getByLabel('Jednostka')).toHaveValue('tbsp')
+    await expectNoSidewaysScroll(page)
+
+    await page.getByRole('link', { name: 'Składniki', exact: true }).click()
+    await expect(pageHeading(page, 'Składniki')).toBeVisible()
+    await page.getByRole('button', { name: 'Nowy składnik' }).click()
+    await expect(
+      page.getByRole('dialog', { name: 'Nowy składnik' }),
+    ).toBeVisible()
+    await expectNoSidewaysScroll(page)
+  })
+
+  test('keeps the chosen English after a reload', async ({ page }) => {
+    await page.goto('/recipes')
+    await page.getByRole('button', { name: 'EN – switch to English' }).click()
+    await expect(pageHeading(page, 'Recipes')).toBeVisible()
+    await page.reload()
+
+    await expect(pageHeading(page, 'Recipes')).toBeVisible()
+  })
+})
+
 test('keeps the chosen look after a reload', async ({ page }) => {
   await page.goto('/')
   const root = page.locator('html')
