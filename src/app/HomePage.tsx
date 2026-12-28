@@ -2,7 +2,7 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
-import { Link } from 'react-router'
+import { Link } from '@tanstack/react-router'
 import { BookOpen, Carrot, CookingPot, ScrollText } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import {

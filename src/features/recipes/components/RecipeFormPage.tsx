@@ -3,7 +3,7 @@
  */
 
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate } from '@tanstack/react-router'
 import {
   useForm,
   useFieldArray,
@@ -321,7 +321,7 @@ export function RecipeFormPage() {
     create.mutate(
       { body: toCreateRequest(values) },
       {
-        onSuccess: () => navigate('/recipes'),
+        onSuccess: () => navigate({ to: '/recipes' }),
         onError: (error) => applyServerErrors(error as AppError),
       },
     )
@@ -424,7 +424,7 @@ export function RecipeFormPage() {
             type="button"
             variant="ghost"
             disabled={create.isPending}
-            onClick={() => navigate('/recipes')}
+            onClick={() => navigate({ to: '/recipes' })}
           >
             Cancel
           </Button>

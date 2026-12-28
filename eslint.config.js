@@ -14,7 +14,11 @@ const LICENSE_HEADER = [
 ]
 
 export default defineConfig([
-  globalIgnores(['dist', 'src/shared/lib/api/__generated__']),
+  globalIgnores([
+    'dist',
+    'src/routeTree.gen.ts',
+    'src/shared/lib/api/__generated__',
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     plugins: {

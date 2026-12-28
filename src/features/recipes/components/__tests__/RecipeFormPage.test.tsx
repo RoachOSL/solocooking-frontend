@@ -2,29 +2,12 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { createQueryClient } from '@/shared/lib/api/queryClient'
-import { Toaster } from '@/shared/components/ui/sonner'
-import { server } from '@/test/msw/server'
 import { REJECTED_RECIPE_NAME } from '@/test/msw/handlers'
-import { RecipeFormPage } from '../RecipeFormPage'
-
-function renderPage() {
-  const queryClient = createQueryClient()
-  queryClient.setDefaultOptions({ queries: { retry: false } })
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
-        <RecipeFormPage />
-      </MemoryRouter>
-      <Toaster />
-    </QueryClientProvider>,
-  )
-}
+import { server } from '@/test/msw/server'
+import { openPage } from '@/test/openPage'
 
 function fill(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -58,7 +41,7 @@ describe('RecipeFormPage', () => {
         return new HttpResponse(null, { status: 201 })
       }),
     )
-    renderPage()
+    await openPage('/recipes/new')
 
     fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
 
@@ -84,7 +67,7 @@ describe('RecipeFormPage', () => {
         )
       }),
     )
-    renderPage()
+    await openPage('/recipes/new')
 
     await fillValidRecipe('Tomato pasta')
     fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
@@ -111,7 +94,7 @@ describe('RecipeFormPage', () => {
   })
 
   it('maps a 400 field error onto the matching input', async () => {
-    renderPage()
+    await openPage('/recipes/new')
 
     // The reserved name drives the seeded 400 with an `errors.name` message.
     await fillValidRecipe(REJECTED_RECIPE_NAME)
@@ -122,8 +105,8 @@ describe('RecipeFormPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('keeps the only section and ingredient non-removable', () => {
-    renderPage()
+  it('keeps the only section and ingredient non-removable', async () => {
+    await openPage('/recipes/new')
 
     expect(
       screen.getByRole('button', { name: 'Remove section' }),

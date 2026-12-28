@@ -5,12 +5,10 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   Link,
-  NavLink,
   Outlet,
-  useLocation,
   useMatches,
-  type UIMatch,
-} from 'react-router'
+  useRouterState,
+} from '@tanstack/react-router'
 import { PAGE_CONTAINER } from '@/shared/components/PageSection'
 import { Badge } from '@/shared/components/ui/badge'
 import { Toaster } from '@/shared/components/ui/sonner'
@@ -30,29 +28,15 @@ import {
 import { ThemeToggle } from './theme/ThemeToggle'
 import { useTheme } from './theme/useTheme'
 
-function navLinkClass({ isActive }: { isActive: boolean }) {
-  return cn(
-    'text-sm transition-colors',
-    isActive
-      ? 'font-medium text-foreground'
-      : 'text-muted-foreground hover:text-foreground',
-  )
+const NAV_LINK = {
+  className: 'text-sm transition-colors',
+  activeProps: { className: 'font-medium text-foreground' },
+  inactiveProps: { className: 'text-muted-foreground hover:text-foreground' },
 }
 
-type RouteHandle = { title?: string }
+const EXACT = { exact: true }
 
-// Deepest matched route with a title wins.
-function routeTitle(matches: UIMatch[]): string | undefined {
-  for (let index = matches.length - 1; index >= 0; index--) {
-    const handle = matches[index].handle as RouteHandle | undefined
-    if (handle?.title) {
-      return handle.title
-    }
-  }
-  return undefined
-}
-
-export default function App() {
+export function App() {
   // index.html already applied the stored palette; this only mirrors it.
   const [palette, setPalette] = useState<PaletteValue>(readPalette)
   const { theme, setTheme } = useTheme()
@@ -61,12 +45,13 @@ export default function App() {
   )
   const embers = EMBER_PRESETS[palette]
 
-  const matches = useMatches()
-  const { pathname } = useLocation()
-  const title = routeTitle(matches)
+  const title = useMatches().at(-1)?.staticData.title
+  const shownPath = useRouterState({
+    select: (state) => state.resolvedLocation?.pathname,
+  })
   const mainRef = useRef<HTMLElement>(null)
   const [announcement, setAnnouncement] = useState('')
-  const isFirstRender = useRef(true)
+  const previousPath = useRef(shownPath)
 
   useEffect(() => {
     document.title = title ? `${title} · SoloCooking` : 'SoloCooking'
@@ -74,13 +59,14 @@ export default function App() {
 
   // No browser cue on a client-side route change: move focus and announce it.
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
+    const isPageChange =
+      previousPath.current !== undefined && previousPath.current !== shownPath
+    previousPath.current = shownPath
+    if (isPageChange) {
+      mainRef.current?.focus()
+      setAnnouncement(title ?? 'Page changed')
     }
-    mainRef.current?.focus()
-    setAnnouncement(title ?? 'Page changed')
-  }, [pathname, title])
+  }, [shownPath, title])
 
   function changePalette(next: PaletteValue) {
     applyPalette(next)
@@ -132,15 +118,15 @@ export default function App() {
               SoloCooking
             </Link>
           </span>
-          <NavLink to="/" end className={navLinkClass}>
+          <Link to="/" activeOptions={EXACT} {...NAV_LINK}>
             Home
-          </NavLink>
-          <NavLink to="/recipes" className={navLinkClass}>
+          </Link>
+          <Link to="/recipes" {...NAV_LINK}>
             Recipes
-          </NavLink>
-          <NavLink to="/ingredients" className={navLinkClass}>
+          </Link>
+          <Link to="/ingredients" {...NAV_LINK}>
             Ingredients
-          </NavLink>
+          </Link>
           <div className="ml-auto flex items-center gap-2">
             {/* Mock chef level until progression exists. */}
             <Badge>Chef Lv. 3</Badge>
