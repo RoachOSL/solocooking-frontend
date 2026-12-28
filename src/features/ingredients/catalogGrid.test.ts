@@ -9,7 +9,7 @@ import {
   SKELETON_COUNT,
   SKELETON_WIDTHS,
   skeletonVisibility,
-} from '../catalogGrid'
+} from './catalogGrid'
 
 // Reading the columns out of the class list rather than restating them is the
 // point: a breakpoint added to CARD_GRID is checked without touching this file.

@@ -23,12 +23,10 @@ import { Badge } from '@/shared/components/ui/badge'
 import { FIELD_SHELL, Input } from '@/shared/components/ui/input'
 import { UNITS } from '@/shared/lib/units'
 import type { IngredientDTO } from '@/shared/lib/api/__generated__/types'
-import {
-  useCreateIngredient,
-  useDeleteIngredient,
-  useUpdateIngredient,
-} from '../hooks/useIngredients'
-import { normalizeName } from '../normalizeName'
+import { normalizeName } from '@/shared/lib/ingredients/normalizeName'
+import { useCreateIngredient } from '@/shared/lib/ingredients/useCreateIngredient'
+import { useDeleteIngredient } from '../hooks/useDeleteIngredient'
+import { useUpdateIngredient } from '../hooks/useUpdateIngredient'
 
 // The contract accepts a name and nothing else. Photo and unit are laid out and
 // marked "Soon" rather than collected and silently dropped.

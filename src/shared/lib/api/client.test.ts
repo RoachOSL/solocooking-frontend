@@ -5,9 +5,9 @@
 import { HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { server } from '@/test/msw/server'
-import { getIngredients } from '../__generated__/clients'
-import { getIngredientsHandler } from '../__generated__/handlers'
-import '../client'
+import { getIngredients } from './__generated__/clients'
+import { getIngredientsHandler } from './__generated__/handlers'
+import './client'
 
 async function failWith(response: () => Response) {
   server.use(getIngredientsHandler(response))

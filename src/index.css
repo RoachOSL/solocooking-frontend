@@ -7,7 +7,7 @@
    Each palette/mode pair is a complete, standalone set of tokens — no block
    inherits from or overrides another. That costs repetition and buys the
    guarantee that a token can never leak across a palette or a mode: whichever
-   block matches is the only one that applies. src/app/theme/__tests__/palettes.test.ts fails
+   block matches is the only one that applies. src/app/theme/palettes.test.ts fails
    the build if the blocks ever stop declaring the same token names, or if one
    appears for a mode PALETTE_MODES does not list.
 

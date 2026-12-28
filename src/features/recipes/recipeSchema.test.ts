@@ -7,7 +7,7 @@ import {
   recipeSchema,
   toCreateRequest,
   type RecipeFormValues,
-} from '../recipeSchema'
+} from './recipeSchema'
 
 const parse = (values: unknown) => recipeSchema.safeParse(values)
 

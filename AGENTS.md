@@ -12,7 +12,7 @@ React 19, TypeScript 6, Vite 8, Vitest 5, Tailwind CSS 4, TanStack Query 5, TanS
 
 ## Build, test, format
 
-The scripts are listed in the [README](README.md#scripts). One test file: `npm test -- src/app/theme/__tests__/palettes.test.ts`.
+The scripts are listed in the [README](README.md#scripts). One test file: `npm test -- src/app/theme/palettes.test.ts`.
 
 **To verify a change, run `npm run format:check`, `npm run lint`, `npm test` and `npm run build`.** This is what CI runs, and none of it needs the backend.
 
@@ -27,14 +27,13 @@ The scripts are listed in the [README](README.md#scripts). One test file: `npm t
 
 What this project does today. Follow it in new code, and do not migrate any of it as a side effect of another task.
 
-| Shared rule                                                                                 | Here                                                                                                         |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| No `index.ts` that re-exports a feature (`react-ts.md`, Structure)                          | `src/features/ingredients/index.ts` is left, for what `recipes` uses. Routes import the page files directly. |
-| A feature never imports another feature (`domains/frontend.md`, Structure)                  | One exception: `recipes` uses `IngredientPicker` from `ingredients`. Add no second one.                      |
-| Tests next to the file they cover (`react-ts.md`, Testing)                                  | In a `__tests__` folder next to it.                                                                          |
-| Every text goes through the translation layer (`domains/frontend.md`, Internationalization) | The interface is in English only, with the texts in the components.                                          |
+| Shared rule                                                                                 | Here                                                                |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Every text goes through the translation layer (`domains/frontend.md`, Internationalization) | The interface is in English only, with the texts in the components. |
 
 ## Architecture
+
+`src/shared/lib/ingredients` holds what both features need: reading the catalogue, adding an ingredient and normalizing its name. ESLint blocks an import from one feature to another and from `shared` to a feature.
 
 ### API
 
@@ -58,7 +57,7 @@ What this project does today. Follow it in new code, and do not migrate any of i
 - `imageUrl` turns an empty text into `undefined`, so the form has two types: `RecipeFormInput` for the fields and `RecipeFormValues` for submitting.
 - The server names a field as `sections[0].name` and React Hook Form as `sections.0.name`; the form converts between them.
 - A 404 on creating means that a chosen ingredient has been deleted in the meantime. Recipe names do not have to be unique, so do not build a "name taken" hint.
-- `src/features/ingredients/normalizeName.ts` repeats `IngredientNameNormalizer` of the backend. Change both together.
+- `src/shared/lib/ingredients/normalizeName.ts` repeats `IngredientNameNormalizer` of the backend. Change both together.
 
 ### Layout and loading
 

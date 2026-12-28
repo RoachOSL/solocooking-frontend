@@ -8,11 +8,9 @@ import { Input } from '@/shared/components/ui/input'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { cn } from '@/shared/lib/utils'
 import type { IngredientDTO } from '@/shared/lib/api/__generated__/types'
-import {
-  useIngredientCatalog,
-  useCreateIngredient,
-} from '../hooks/useIngredients'
-import { normalizeName } from '../normalizeName'
+import { normalizeName } from '@/shared/lib/ingredients/normalizeName'
+import { useCreateIngredient } from '@/shared/lib/ingredients/useCreateIngredient'
+import { useIngredientCatalog } from '@/shared/lib/ingredients/useIngredientCatalog'
 
 const RESULT_LIMIT = 8
 
@@ -25,9 +23,8 @@ type IngredientPickerProps = {
   'aria-describedby'?: string
 }
 
-// A search-as-you-type combobox over the catalog. It owns ingredient domain
-// knowledge — the search endpoint, name normalization, and the create-missing
-// affordance — so recipes can consume one control instead of rebuilding it.
+// A search-as-you-type combobox over the catalog, with a shortcut that adds a
+// missing ingredient.
 export function IngredientPicker({
   value,
   onChange,
