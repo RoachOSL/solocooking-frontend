@@ -3,8 +3,12 @@
  */
 
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import {
+  createRecipeHandler,
+  createRecipeHandlerResponse201,
+} from '@/shared/lib/api/__generated__/handlers'
+import { createRecipeDTO } from '@/shared/lib/api/__generated__/mocks'
 import { REJECTED_RECIPE_NAME } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
 import { openPage } from '@/test/openPage'
@@ -36,9 +40,9 @@ describe('RecipeFormPage', () => {
   it('blocks submit and shows field errors when the form is empty', async () => {
     let posted = false
     server.use(
-      http.post('/api/recipes', () => {
+      createRecipeHandler(() => {
         posted = true
-        return new HttpResponse(null, { status: 201 })
+        return createRecipeHandlerResponse201(createRecipeDTO())
       }),
     )
     await openPage('/recipes/new')
@@ -52,19 +56,9 @@ describe('RecipeFormPage', () => {
   it('posts the mapped request body on a valid submit', async () => {
     let body: unknown
     server.use(
-      http.post('/api/recipes', async ({ request }) => {
+      createRecipeHandler(async ({ request }) => {
         body = await request.json()
-        return HttpResponse.json(
-          {
-            id: 'generated',
-            name: 'Tomato pasta',
-            imageUrl: 'https://example.com/pasta.jpg',
-            description: 'Weeknight staple',
-            createdAt: '2026-07-25T10:00:00Z',
-            updatedAt: '2026-07-25T10:00:00Z',
-          },
-          { status: 201 },
-        )
+        return createRecipeHandlerResponse201(createRecipeDTO())
       }),
     )
     await openPage('/recipes/new')

@@ -10,7 +10,7 @@ import { SearchField } from '@/shared/components/SearchField'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { cn } from '@/shared/lib/utils'
-import type { IngredientDto } from '@/shared/lib/api/__generated__'
+import type { IngredientDTO } from '@/shared/lib/api/__generated__/types'
 import {
   CARD_GRID,
   PAGE_SIZE,
@@ -51,7 +51,7 @@ export function IngredientListPage() {
   const [page, setPage] = useState(0)
   const [creating, setCreating] = useState(false)
   const [nameToCreate, setNameToCreate] = useState('')
-  const [editing, setEditing] = useState<IngredientDto | null>(null)
+  const [editing, setEditing] = useState<IngredientDTO | null>(null)
   const debouncedTerm = useDebouncedValue(term)
 
   const searching = debouncedTerm.trim().length > 0

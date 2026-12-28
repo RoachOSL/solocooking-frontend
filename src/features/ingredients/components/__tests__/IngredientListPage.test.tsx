@@ -4,8 +4,18 @@
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { delay, http, HttpResponse } from 'msw'
+import { delay, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import {
+  createIngredientHandler,
+  createIngredientHandlerResponse409,
+  deleteIngredientHandler,
+  deleteIngredientHandlerResponse204,
+  deleteIngredientHandlerResponse409,
+  getIngredientsHandler,
+  getIngredientsHandlerResponse200,
+  searchIngredientsHandler,
+} from '@/shared/lib/api/__generated__/handlers'
 import { createQueryClient } from '@/shared/lib/api/queryClient'
 import { Toaster } from '@/shared/components/ui/sonner'
 import { server } from '@/test/msw/server'
@@ -64,7 +74,7 @@ describe('IngredientListPage', () => {
 
     let searchStarted = false
     server.use(
-      http.get('/api/ingredients/search', async () => {
+      searchIngredientsHandler(async () => {
         searchStarted = true
         await delay('infinite')
         return HttpResponse.json(null)
@@ -105,14 +115,11 @@ describe('IngredientListPage', () => {
 
   it('reports a name the catalog already holds', async () => {
     server.use(
-      http.post('/api/ingredients', () =>
-        HttpResponse.json(
-          {
-            type: 'urn:solocooking:error:ingredient-already-exists',
-            detail: 'Ingredient [sea salt] already exists.',
-          },
-          { status: 409 },
-        ),
+      createIngredientHandler(() =>
+        createIngredientHandlerResponse409({
+          type: 'urn:solocooking:error:ingredient-already-exists',
+          detail: 'Ingredient [sea salt] already exists.',
+        }),
       ),
     )
     renderPage()
@@ -162,15 +169,12 @@ describe('IngredientListPage', () => {
 
   it('rolls back an optimistic delete blocked by a recipe and reports why', async () => {
     server.use(
-      http.delete('/api/ingredients/:ingredientId', () =>
-        HttpResponse.json(
-          {
-            type: 'urn:solocooking:error:ingredient-in-use',
-            detail:
-              'Ingredient cannot be deleted because it is used by a recipe.',
-          },
-          { status: 409 },
-        ),
+      deleteIngredientHandler(() =>
+        deleteIngredientHandlerResponse409({
+          type: 'urn:solocooking:error:ingredient-in-use',
+          detail:
+            'Ingredient cannot be deleted because it is used by a recipe.',
+        }),
       ),
     )
     renderPage()
@@ -193,11 +197,11 @@ describe('IngredientListPage', () => {
   // A conflict the frontend has no URN for must not borrow another one's copy.
   it('falls back to neutral wording for an unrecognized conflict', async () => {
     server.use(
-      http.delete('/api/ingredients/:ingredientId', () =>
-        HttpResponse.json(
-          { type: 'urn:solocooking:error:something-new', detail: 'nope' },
-          { status: 409 },
-        ),
+      deleteIngredientHandler(() =>
+        deleteIngredientHandlerResponse409({
+          type: 'urn:solocooking:error:something-new',
+          detail: 'nope',
+        }),
       ),
     )
     renderPage()
@@ -223,9 +227,9 @@ describe('IngredientListPage', () => {
     ]
     const size = 1
     server.use(
-      http.get('/api/ingredients', ({ request }) => {
+      getIngredientsHandler(({ request }) => {
         const page = Number(new URL(request.url).searchParams.get('page') ?? 0)
-        return HttpResponse.json({
+        return getIngredientsHandlerResponse200({
           content: rows.slice(page * size, page * size + size),
           page: {
             number: page,
@@ -235,9 +239,9 @@ describe('IngredientListPage', () => {
           },
         })
       }),
-      http.delete('/api/ingredients/:ingredientId', ({ params }) => {
+      deleteIngredientHandler(({ params }) => {
         rows = rows.filter((row) => row.id !== params.ingredientId)
-        return new HttpResponse(null, { status: 204 })
+        return deleteIngredientHandlerResponse204()
       }),
     )
     renderPage()
@@ -266,7 +270,7 @@ describe('IngredientListPage', () => {
 
   it('shows a friendly error with retry when the catalog fails to load', async () => {
     server.use(
-      http.get('/api/ingredients', () =>
+      getIngredientsHandler(() =>
         HttpResponse.json({ detail: 'boom' }, { status: 500 }),
       ),
     )
