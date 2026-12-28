@@ -7,7 +7,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { openPage } from '@/test/openPage'
 
 describe('route announcing', () => {
-  // Embers off so the canvas/matchMedia path is skipped in jsdom.
   beforeEach(() => localStorage.setItem('embers', 'off'))
 
   it('titles the document per route and moves focus to main on navigation', async () => {

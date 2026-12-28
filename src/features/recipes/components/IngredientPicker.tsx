@@ -130,12 +130,12 @@ export function IngredientPicker({
               </ul>
             )}
 
-            {picker.hasNoMatches && (
+            {(picker.hasNoMatches || picker.isRetryingSearch) && (
               <p
                 role="status"
                 className="px-2 py-1.5 text-sm text-muted-foreground"
               >
-                No matches.
+                {picker.isRetryingSearch ? 'Still searching…' : 'No matches.'}
               </p>
             )}
 

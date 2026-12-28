@@ -8,8 +8,6 @@ import { ResponseError } from './__generated__/.kubb/client'
 export class AppError extends Error {
   readonly status?: number
   readonly type?: string
-  // Per-field validation messages from a 400 ProblemDetail, keyed by request
-  // field. A form maps these onto its inputs; other callers ignore them.
   readonly fieldErrors?: Record<string, string>
 
   constructor(
@@ -26,10 +24,6 @@ export class AppError extends Error {
   }
 }
 
-// Both entries below are 409; the ProblemDetail `type` URN is what tells them
-// apart. Matching on `detail` prose would break on a wording change, and
-// matching on the call site goes stale once an operation gains a second reason
-// to conflict.
 const MESSAGE_BY_TYPE: Record<string, string> = {
   'urn:solocooking:error:ingredient-already-exists':
     'That name is already taken.',
@@ -45,8 +39,6 @@ function problemType(data: unknown): string | undefined {
   return typeof type === 'string' ? type : undefined
 }
 
-// Reads the `errors` map off a BadRequestProblemDetail. Returns undefined when
-// absent or empty, so callers can treat "no field errors" as one condition.
 function problemFieldErrors(data: unknown): Record<string, string> | undefined {
   if (typeof data !== 'object' || data === null) {
     return undefined
@@ -100,8 +92,6 @@ export function toAppError(error: unknown): AppError {
         type,
       )
     }
-    // 400 carries a field map on validation failures; keep the generic summary
-    // and let the caller render the per-field text.
     return new AppError(
       'The request could not be completed.',
       status,

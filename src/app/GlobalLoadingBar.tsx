@@ -5,9 +5,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useIsFetching, useIsMutating } from '@tanstack/react-query'
 
-// A bar that appears and vanishes within a few frames reads as a glitch, so a
-// fast request never gets one, and a bar that did show stays long enough to be
-// read.
 const SHOW_AFTER_MS = 250
 const MIN_VISIBLE_MS = 400
 
@@ -42,8 +39,6 @@ function useSustained(active: boolean) {
   return visible
 }
 
-// Counts Query's fetches and mutations, so a new feature is covered without
-// wiring. A screen with more to say about its loading says it in place.
 export function GlobalLoadingBar() {
   const busy = useIsFetching() + useIsMutating() > 0
   const visible = useSustained(busy)

@@ -113,7 +113,7 @@ export function IngredientRow({
           )}
         </Field>
 
-        <div className="flex items-end">
+        <div className="sm:mt-6.5">
           <Button
             type="button"
             variant="ghost"

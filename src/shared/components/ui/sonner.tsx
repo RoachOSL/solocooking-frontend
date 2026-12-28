@@ -4,7 +4,6 @@
 
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 
-// Theme comes in as a prop: shared/ must not import the app's theme hook.
 export function Toaster(props: ToasterProps) {
   return (
     <Sonner

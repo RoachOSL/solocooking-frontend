@@ -10,9 +10,6 @@ import {
   createRecipeSectionRequestSchema,
 } from '@/shared/lib/api/__generated__/zod'
 
-// Limits come from the generated schema; the form only layers UX rules on top.
-// Where the contract allows an empty required string (minLength 0), the form
-// still asks for non-empty — a nameless recipe is meaningless input.
 const recipe = createRecipeRequestSchema.shape
 const section = createRecipeSectionRequestSchema.shape
 const ingredient = createRecipeIngredientRequestSchema.shape
@@ -51,9 +48,6 @@ const sectionSchema = z.object({
 
 export const recipeSchema = z.object({
   name: recipe.name.trim().min(1, 'Name is required'),
-  // The input always hands back a string, so blank has to mean "no image" — run
-  // the contract checks only when something was typed. The spec carries the URL
-  // pattern but no wording for it, so swap in a readable message on the way out.
   imageUrl: z
     .string()
     .trim()
@@ -77,8 +71,6 @@ export const recipeSchema = z.object({
   sections: z.array(sectionSchema).min(1, 'Add at least one section'),
 })
 
-// The blank-to-undefined transform makes input and output differ: fields carry
-// the input shape, `onValid` and `toCreateRequest` get the output.
 export type RecipeFormInput = z.input<typeof recipeSchema>
 export type RecipeFormValues = z.output<typeof recipeSchema>
 

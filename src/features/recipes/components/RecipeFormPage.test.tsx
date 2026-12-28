@@ -23,7 +23,6 @@ function fill(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
-// Search the picker, wait for the option, and select it.
 async function pickIngredient(name: string) {
   fireEvent.change(screen.getByLabelText('Ingredient'), {
     target: { value: name },
@@ -31,7 +30,6 @@ async function pickIngredient(name: string) {
   fireEvent.click(await screen.findByRole('option', { name: new RegExp(name) }))
 }
 
-// Fill every required field with a valid entry; `name` varies per test.
 async function fillValidRecipe(name: string) {
   fill('Name', name)
   fill('Image URL (optional)', 'https://example.com/pasta.jpg')
@@ -96,7 +94,6 @@ describe('RecipeFormPage', () => {
   it('maps a 400 field error onto the matching input', async () => {
     await openPage('/recipes/new')
 
-    // The reserved name drives the seeded 400 with an `errors.name` message.
     await fillValidRecipe(REJECTED_RECIPE_NAME)
     fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
 
@@ -239,6 +236,25 @@ describe('RecipeFormPage', () => {
     expect(
       await screen.findByText('That name is already taken.'),
     ).toBeInTheDocument()
+  })
+
+  it('hides the results of the previous search while a failed one is retried', async () => {
+    server.use(
+      searchIngredientsHandler(() =>
+        HttpResponse.json({ detail: 'boom' }, { status: 500 }),
+      ),
+    )
+    await openPage('/recipes/new', { retry: 1 })
+    const picker = screen.getByLabelText('Ingredient')
+    fireEvent.focus(picker)
+    await screen.findByRole('option', { name: 'black pepper' })
+
+    fireEvent.change(picker, { target: { value: 'olive' } })
+
+    expect(await screen.findByText('Still searching…')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('option', { name: 'black pepper' }),
+    ).not.toBeInTheDocument()
   })
 
   it('reports a failed ingredient search and repeats it on request', async () => {

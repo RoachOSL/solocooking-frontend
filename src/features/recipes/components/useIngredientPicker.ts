@@ -33,7 +33,11 @@ export function useIngredientPicker({
     useIngredientCatalog(query, { size: RESULT_LIMIT })
   const create = useCreateIngredient()
 
-  const results = catalog.data?.content ?? []
+  const isRetryingSearch =
+    catalog.isFetching &&
+    catalog.failureCount > 0 &&
+    (catalog.isPending || catalog.isPlaceholderData)
+  const results = isRetryingSearch ? [] : (catalog.data?.content ?? [])
   const optionCount = results.length + (canAdd ? 1 : 0)
   const hasNoMatches =
     searchedTerm !== '' &&
@@ -112,10 +116,12 @@ export function useIngredientPicker({
     normalizedName,
     canAdd,
     hasNoMatches,
+    isRetryingSearch,
     activeIndex,
     isListShown: isOpen && optionCount > 0,
     isPanelShown:
-      isOpen && (optionCount > 0 || hasNoMatches || catalog.isError),
+      isOpen &&
+      (optionCount > 0 || hasNoMatches || isRetryingSearch || catalog.isError),
     searchError: catalog.error,
     retrySearch: () => catalog.refetch(),
     isAdding: create.isPending,

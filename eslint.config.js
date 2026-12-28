@@ -52,7 +52,6 @@ export default defineConfig([
     },
   },
   {
-    // shadcn/ui primitives co-locate component + variants by design.
     files: ['src/shared/components/ui/**/*.{ts,tsx}'],
     rules: {
       'react-refresh/only-export-components': 'off',

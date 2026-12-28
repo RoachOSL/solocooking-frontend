@@ -23,7 +23,6 @@ import { Toaster } from '@/shared/components/ui/sonner'
 import { server } from '@/test/msw/server'
 import { IngredientListPage } from './IngredientListPage'
 
-// Real client + Toaster so mutation outcomes surface as they do in the app.
 function renderPage() {
   const queryClient = createQueryClient()
   queryClient.setDefaultOptions({ queries: { retry: false } })
@@ -62,14 +61,11 @@ describe('IngredientListPage', () => {
     )
   })
 
-  // Removing keepPreviousData has no symptom other than this one.
   it('keeps the previous results on screen while the next search loads', async () => {
     renderPage()
     await screen.findByText('black pepper')
 
     typeSearch('pepper')
-    // Both peppers are in the unfiltered catalog too, so only 'olive oil'
-    // leaving proves the search actually ran.
     await waitFor(() =>
       expect(screen.queryByText('olive oil')).not.toBeInTheDocument(),
     )
@@ -86,8 +82,6 @@ describe('IngredientListPage', () => {
     typeSearch('bell')
     await waitFor(() => expect(searchStarted).toBe(true))
 
-    // 'black pepper' does not match 'bell': it is on screen only because the
-    // previous term's results are being held.
     expect(screen.getByText('black pepper')).toBeInTheDocument()
     expect(screen.queryByText('Loading ingredients…')).not.toBeInTheDocument()
   })
@@ -101,7 +95,6 @@ describe('IngredientListPage', () => {
       await screen.findByRole('button', { name: 'Add smoked paprika' }),
     )
 
-    // The dialog opens carrying the searched name.
     expect(await screen.findByRole('dialog')).toHaveTextContent(
       'New ingredient',
     )
@@ -258,11 +251,9 @@ describe('IngredientListPage', () => {
         'A recipe uses this ingredient, so it cannot be deleted.',
       ),
     ).toBeInTheDocument()
-    // Rollback: the optimistically removed row is back.
     expect(screen.getByText('olive oil')).toBeInTheDocument()
   })
 
-  // A conflict the frontend has no URN for must not borrow another one's copy.
   it('falls back to neutral wording for an unrecognized conflict', async () => {
     server.use(
       deleteIngredientHandler(() =>
@@ -288,7 +279,6 @@ describe('IngredientListPage', () => {
   })
 
   it('steps back to a populated page when the last row of a page is deleted', async () => {
-    // One row per page, so page 2 holds a single row that delete empties.
     let rows = [
       { id: 'a', name: 'salt' },
       { id: 'b', name: 'sugar' },
@@ -320,7 +310,6 @@ describe('IngredientListPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
 
-    // Lands back on page 1 with data, not the empty-catalog message.
     expect(await screen.findByText('salt')).toBeInTheDocument()
     expect(screen.queryByText('The catalog is empty.')).not.toBeInTheDocument()
   })

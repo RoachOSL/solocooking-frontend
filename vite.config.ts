@@ -21,7 +21,6 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      // Backend Spring Boot with servlet path /api. Dev proxy avoids CORS setup.
       '/api': 'http://localhost:8080',
     },
   },

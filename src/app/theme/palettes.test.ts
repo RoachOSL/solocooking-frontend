@@ -6,9 +6,6 @@ import { describe, expect, it } from 'vitest'
 import css from '../../index.css?raw'
 import { PALETTE_MODES, PALETTE_VALUES } from './palettes'
 
-// Blocks in src/index.css are standalone, so a token missing from one renders
-// unset rather than falling back. This is the guard against that drift.
-
 function selectorFor(palette: string, mode: string): string {
   const base = `[data-palette='${palette}']`
   return mode === 'dark' ? `${base}.dark` : base
@@ -45,9 +42,6 @@ describe('palette tokens', () => {
     }
   })
 
-  // A light block for a dark-only palette is not merely unused: its selector
-  // matches in dark mode too, so every token the dark block omits falls back to
-  // it. No other test looks here — the rest iterate PALETTE_MODES.
   it.each(PALETTE_VALUES)(
     '%s ships no block outside PALETTE_MODES',
     (palette) => {

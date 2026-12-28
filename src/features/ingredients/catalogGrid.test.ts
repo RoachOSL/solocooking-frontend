@@ -11,8 +11,6 @@ import {
   skeletonVisibility,
 } from './catalogGrid'
 
-// Reading the columns out of the class list rather than restating them is the
-// point: a breakpoint added to CARD_GRID is checked without touching this file.
 const BREAKPOINTS = ['base', 'sm', 'lg', 'xl'] as const
 type Breakpoint = (typeof BREAKPOINTS)[number]
 
@@ -27,7 +25,6 @@ function columnsByBreakpoint(): Partial<Record<Breakpoint, number>> {
   return columns
 }
 
-// Which breakpoint a placeholder first appears at: '' means it is always shown.
 function tierOf(index: number): Breakpoint {
   const visibility = skeletonVisibility(index)
   return visibility === ''
@@ -52,8 +49,6 @@ describe('ingredient catalog grid', () => {
     }
   })
 
-  // A full page that does not divide by the column count ends on a part-row,
-  // and which breakpoint it bites at depends on the reader's window.
   it.each(Object.entries(columns))(
     'fills whole rows at %s (%i columns)',
     (_breakpoint, count) => {
@@ -61,8 +56,6 @@ describe('ingredient catalog grid', () => {
     },
   )
 
-  // Placeholders stand in for cards, so a part-row here is the same defect
-  // arriving a moment earlier.
   it.each(BREAKPOINTS.filter((breakpoint) => columns[breakpoint]))(
     'shows whole rows of placeholders at %s',
     (breakpoint) => {
@@ -81,8 +74,6 @@ describe('ingredient catalog grid', () => {
     expect(SKELETON_COUNT).toBeLessThanOrEqual(PAGE_SIZE)
   })
 
-  // Sharing a factor with the column count parks every width in a fixed column,
-  // turning the placeholders into vertical stripes.
   it.each(Object.entries(columns))(
     'cycles placeholder widths clear of a %s (%i column) pattern',
     (_breakpoint, count) => {

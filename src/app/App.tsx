@@ -55,7 +55,6 @@ export function App() {
             Ingredients
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            {/* Mock chef level until progression exists. */}
             <Badge>Chef Lv. 3</Badge>
             <EmbersToggle
               enabled={appearance.areEmbersEnabled}
@@ -69,7 +68,6 @@ export function App() {
         </nav>
         <GlobalLoadingBar />
       </header>
-      {/* pb-24 keeps the last block clear of the glow below. */}
       <main
         ref={mainRef}
         tabIndex={-1}
@@ -77,8 +75,6 @@ export function App() {
       >
         <Outlet />
       </main>
-      {/* Anchored to the shell rather than the viewport, so it sits at the foot
-          of the page instead of following the scroll. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-48 bg-[radial-gradient(ellipse_at_bottom,color-mix(in_oklab,var(--color-primary)_16%,transparent),transparent_72%)]"

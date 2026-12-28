@@ -7,8 +7,6 @@ import { Slot } from 'radix-ui'
 
 import { cn } from '@/shared/lib/utils'
 
-// One definition for the status pill — four hand-written copies had already
-// drifted apart on padding and weight.
 function Badge({
   className,
   asChild = false,

@@ -42,7 +42,6 @@ const recipes = [
   createRecipeSummaryDTO({ name: 'Tomato Soup' }),
 ]
 
-// Lowercase throughout, the way IngredientMapper.normalize stores them.
 const seededIngredients = [
   createIngredientDTO({
     id: '33333333-3333-3333-3333-333333333333',
@@ -52,8 +51,6 @@ const seededIngredients = [
   createIngredientDTO({ name: 'olive oil' }),
 ]
 
-// POST mutates this list so a create shows up in the next list read. Reset
-// between tests from src/test/setup.ts.
 let ingredients: IngredientDTO[] = [...seededIngredients]
 
 export function resetIngredients() {
@@ -99,7 +96,6 @@ export const handlers = [
 
   createRecipeHandler(async ({ request }) => {
     const { name, imageUrl, description } = await request.json()
-    // Reserved name drives the 400 field-error path.
     if (name === REJECTED_RECIPE_NAME) {
       return createRecipeHandlerResponse400({
         title: 'Bad Request',

@@ -47,7 +47,7 @@ export function SectionCard({
   return (
     <fieldset className="rounded-lg border bg-card p-4 shadow-card">
       <legend className="sr-only">{label}</legend>
-      <div className="flex items-end gap-3">
+      <div className="flex items-start gap-3">
         <div className="flex-1">
           <Field
             id={`sections.${index}.name`}
@@ -68,6 +68,7 @@ export function SectionCard({
           type="button"
           variant="outline"
           size="icon"
+          className="mt-6.5"
           aria-label="Remove section"
           disabled={!canRemove}
           onClick={onRemove}
