@@ -241,6 +241,25 @@ describe('RecipeFormPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('hides the results of the previous search while a failed one is retried', async () => {
+    server.use(
+      searchIngredientsHandler(() =>
+        HttpResponse.json({ detail: 'boom' }, { status: 500 }),
+      ),
+    )
+    await openPage('/recipes/new', { retry: 1 })
+    const picker = screen.getByLabelText('Ingredient')
+    fireEvent.focus(picker)
+    await screen.findByRole('option', { name: 'black pepper' })
+
+    fireEvent.change(picker, { target: { value: 'olive' } })
+
+    expect(await screen.findByText('Still searching…')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('option', { name: 'black pepper' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('reports a failed ingredient search and repeats it on request', async () => {
     server.use(
       searchIngredientsHandler(() =>

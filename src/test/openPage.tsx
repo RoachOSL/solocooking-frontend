@@ -8,9 +8,9 @@ import { render, screen } from '@testing-library/react'
 import { createAppRouter } from '@/app/router'
 import { createQueryClient } from '@/shared/lib/api/queryClient'
 
-export async function openPage(path: string) {
+export async function openPage(path: string, { retry = 0 } = {}) {
   const queryClient = createQueryClient()
-  queryClient.setDefaultOptions({ queries: { retry: false } })
+  queryClient.setDefaultOptions({ queries: { retry } })
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider
