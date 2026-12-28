@@ -2,7 +2,8 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { openPage } from '@/test/openPage'
 
@@ -13,7 +14,7 @@ describe('route announcing', () => {
     await openPage('/')
     await waitFor(() => expect(document.title).toBe('Home · SoloCooking'))
 
-    fireEvent.click(screen.getByRole('link', { name: 'Ingredients' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Ingredients' }))
 
     await waitFor(() =>
       expect(document.title).toBe('Ingredients · SoloCooking'),

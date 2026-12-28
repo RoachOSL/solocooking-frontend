@@ -20,6 +20,7 @@ MSW. The architecture and the project's decisions are in [AGENTS.md](AGENTS.md).
 ```bash
 npm ci
 npm run dev        # http://localhost:5173, /api proxied to :8080
+npm run dev:demo   # http://localhost:5174, made-up data, no backend needed
 ```
 
 ## Scripts
@@ -27,9 +28,11 @@ npm run dev        # http://localhost:5173, /api proxied to :8080
 | Script                 | What it does                                              |
 | ---------------------- | --------------------------------------------------------- |
 | `npm run dev`          | dev server with HMR, `/api` proxy to the backend          |
+| `npm run dev:demo`     | dev server with made-up data instead of the backend       |
 | `npm run build`        | typecheck (`tsc -b`) + production build to `dist/`        |
 | `npm test`             | Vitest run (MSW mocks HTTP — no backend needed)           |
 | `npm run test:watch`   | Vitest in watch mode                                      |
+| `npm run e2e`          | Playwright clicks through a build of the demo in Edge     |
 | `npm run lint`         | ESLint (includes license header check)                    |
 | `npm run format`       | Prettier write                                            |
 | `npm run format:check` | Prettier check (CI)                                       |
@@ -48,3 +51,7 @@ handling are set in `src/shared/lib/api/client.ts`. Refresh the snapshot with
 
 Vitest + React Testing Library, HTTP mocked at the network level with MSW
 (`src/test/msw`). Unmocked requests fail loudly.
+
+Playwright (`e2e/`) clicks through the demo on a desktop and a phone screen. It
+uses the installed Microsoft Edge, so there is no browser to download. A test
+also fails on any error or warning in the browser console.
