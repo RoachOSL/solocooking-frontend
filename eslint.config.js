@@ -29,6 +29,7 @@ function forbidImports(files, group, message) {
 export default defineConfig([
   globalIgnores([
     'dist',
+    'dist-demo',
     'src/routeTree.gen.ts',
     'src/shared/lib/api/__generated__',
   ]),

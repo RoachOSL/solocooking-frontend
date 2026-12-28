@@ -2,7 +2,8 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
-import { fireEvent, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { openPage } from '@/test/openPage'
 
@@ -27,7 +28,7 @@ describe('palette and theme pairing', () => {
     setAppearance('ember', 'light')
     await openPage('/')
 
-    fireEvent.click(pot())
+    await userEvent.click(pot())
 
     expect(root.dataset.palette).toBe('soloCookingSystem')
     expect(root.classList.contains('dark')).toBe(true)
@@ -38,7 +39,7 @@ describe('palette and theme pairing', () => {
     setAppearance('soloCookingSystem', 'dark')
     await openPage('/')
 
-    fireEvent.click(pot())
+    await userEvent.click(pot())
 
     expect(root.dataset.palette).toBe('ember')
     expect(root.classList.contains('dark')).toBe(true)
@@ -48,7 +49,7 @@ describe('palette and theme pairing', () => {
     setAppearance('soloCookingSystem', 'dark')
     await openPage('/')
 
-    fireEvent.click(
+    await userEvent.click(
       screen.getByRole('button', { name: 'Switch to light mode' }),
     )
 
@@ -61,7 +62,9 @@ describe('palette and theme pairing', () => {
     setAppearance('ember', 'light')
     await openPage('/')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Switch to dark mode' }),
+    )
 
     expect(root.dataset.palette).toBe('ember')
     expect(root.classList.contains('dark')).toBe(true)

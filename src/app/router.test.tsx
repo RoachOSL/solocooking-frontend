@@ -2,7 +2,8 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
-import { fireEvent, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { openPage } from '@/test/openPage'
 
@@ -38,7 +39,7 @@ describe('routes', () => {
   it('opens a recipe from the list', async () => {
     await openPage('/recipes')
 
-    fireEvent.click(await screen.findByRole('link', { name: /Pancakes/ }))
+    await userEvent.click(await screen.findByRole('link', { name: /Pancakes/ }))
 
     expect(
       await screen.findByText('11111111-1111-1111-1111-111111111111'),

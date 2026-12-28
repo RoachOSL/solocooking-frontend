@@ -4,7 +4,7 @@
 
 import '@testing-library/jest-dom/vitest'
 import { afterAll, afterEach, beforeAll } from 'vitest'
-import { resetIngredients } from './msw/handlers'
+import { fakeBackend } from './msw/handlers'
 import { server } from './msw/server'
 
 window.matchMedia = ((query: string) => ({
@@ -29,6 +29,6 @@ window.scrollTo = () => {}
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {
   server.resetHandlers()
-  resetIngredients()
+  fakeBackend.reset()
 })
 afterAll(() => server.close())

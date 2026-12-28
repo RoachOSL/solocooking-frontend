@@ -2,7 +2,8 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { delay, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import {
@@ -67,7 +68,7 @@ describe('RecipeListPage', () => {
     await openPage('/recipes')
     await screen.findByText('Pancakes')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }))
     await waitFor(() => expect(isNextPageRequested).toBe(true))
 
     expect(screen.getByText('Pancakes')).toBeInTheDocument()

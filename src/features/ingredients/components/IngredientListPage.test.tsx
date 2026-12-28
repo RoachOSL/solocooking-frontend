@@ -2,7 +2,8 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { delay, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -34,10 +35,15 @@ function renderPage() {
   )
 }
 
-function typeSearch(value: string) {
-  fireEvent.change(
+async function replaceText(field: HTMLElement, value: string) {
+  await userEvent.clear(field)
+  await userEvent.type(field, value)
+}
+
+async function typeSearch(value: string) {
+  await replaceText(
     screen.getByRole('searchbox', { name: 'Search or add an ingredient' }),
-    { target: { value } },
+    value,
   )
 }
 
@@ -53,7 +59,7 @@ describe('IngredientListPage', () => {
     renderPage()
     await screen.findByText('black pepper')
 
-    typeSearch('pepper')
+    await typeSearch('pepper')
 
     expect(await screen.findByText('bell pepper')).toBeInTheDocument()
     await waitFor(() =>
@@ -65,7 +71,7 @@ describe('IngredientListPage', () => {
     renderPage()
     await screen.findByText('black pepper')
 
-    typeSearch('pepper')
+    await typeSearch('pepper')
     await waitFor(() =>
       expect(screen.queryByText('olive oil')).not.toBeInTheDocument(),
     )
@@ -79,7 +85,7 @@ describe('IngredientListPage', () => {
       }),
     )
 
-    typeSearch('bell')
+    await typeSearch('bell')
     await waitFor(() => expect(searchStarted).toBe(true))
 
     expect(screen.getByText('black pepper')).toBeInTheDocument()
@@ -90,8 +96,8 @@ describe('IngredientListPage', () => {
     renderPage()
     await screen.findByText('black pepper')
 
-    typeSearch('Smoked Paprika')
-    fireEvent.click(
+    await typeSearch('Smoked Paprika')
+    await userEvent.click(
       await screen.findByRole('button', { name: 'Add smoked paprika' }),
     )
 
@@ -100,7 +106,9 @@ describe('IngredientListPage', () => {
     )
     expect(screen.getByLabelText('Name')).toHaveValue('smoked paprika')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add ingredient' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Add ingredient' }),
+    )
 
     expect(await screen.findByText('smoked paprika')).toBeInTheDocument()
     await waitFor(() =>
@@ -120,9 +128,11 @@ describe('IngredientListPage', () => {
     renderPage()
     await screen.findByText('black pepper')
 
-    typeSearch('Sea Salt')
-    fireEvent.click(await screen.findByRole('button', { name: 'Add sea salt' }))
-    fireEvent.click(
+    await typeSearch('Sea Salt')
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Add sea salt' }),
+    )
+    await userEvent.click(
       await screen.findByRole('button', { name: 'Add ingredient' }),
     )
 
@@ -144,11 +154,13 @@ describe('IngredientListPage', () => {
     renderPage()
     await screen.findByText('black pepper')
 
-    fireEvent.click(screen.getByRole('button', { name: 'New ingredient' }))
-    fireEvent.change(await screen.findByLabelText('Name'), {
-      target: { value: 'e621' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Add ingredient' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'New ingredient' }),
+    )
+    await userEvent.type(await screen.findByLabelText('Name'), 'e621')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Add ingredient' }),
+    )
 
     expect(
       await screen.findByText('Digits are not allowed.'),
@@ -187,9 +199,9 @@ describe('IngredientListPage', () => {
     renderPage()
     await screen.findByText('black pepper')
 
-    typeSearch('quince')
+    await typeSearch('quince')
     await screen.findByText('Nothing matches “quince”.')
-    typeSearch('yam')
+    await typeSearch('yam')
     await waitFor(() => expect(isSecondSearchRequested).toBe(true))
 
     expect(screen.queryByText('Nothing matches “yam”.')).not.toBeInTheDocument()
@@ -201,13 +213,13 @@ describe('IngredientListPage', () => {
   it('renames an ingredient from its tile', async () => {
     renderPage()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'olive oil' }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'olive oil' }),
+    )
     await screen.findByRole('dialog')
 
-    fireEvent.change(screen.getByLabelText('Name'), {
-      target: { value: 'Extra Virgin Olive Oil' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    await replaceText(screen.getByLabelText('Name'), 'Extra Virgin Olive Oil')
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(
       await screen.findByText('extra virgin olive oil'),
@@ -217,11 +229,15 @@ describe('IngredientListPage', () => {
   it('deletes an ingredient after a confirmation step', async () => {
     renderPage()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'olive oil' }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'olive oil' }),
+    )
     await screen.findByRole('dialog')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Confirm delete' }),
+    )
 
     await waitFor(() =>
       expect(screen.queryByText('olive oil')).not.toBeInTheDocument(),
@@ -240,11 +256,15 @@ describe('IngredientListPage', () => {
     )
     renderPage()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'olive oil' }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'olive oil' }),
+    )
     await screen.findByRole('dialog')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Confirm delete' }),
+    )
 
     expect(
       await screen.findByText(
@@ -265,11 +285,15 @@ describe('IngredientListPage', () => {
     )
     renderPage()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'olive oil' }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'olive oil' }),
+    )
     await screen.findByRole('dialog')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Confirm delete' }),
+    )
 
     expect(
       await screen.findByText(
@@ -304,11 +328,13 @@ describe('IngredientListPage', () => {
     )
     renderPage()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Next' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'sugar' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Next' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'sugar' }))
     await screen.findByRole('dialog')
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Confirm delete' }),
+    )
 
     expect(await screen.findByText('salt')).toBeInTheDocument()
     expect(screen.queryByText('The catalog is empty.')).not.toBeInTheDocument()
@@ -318,7 +344,9 @@ describe('IngredientListPage', () => {
     renderPage()
     await screen.findByText('black pepper')
 
-    fireEvent.click(screen.getByRole('button', { name: 'New ingredient' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'New ingredient' }),
+    )
     await screen.findByRole('dialog')
 
     expect(screen.getByLabelText('Name')).toHaveValue('')

@@ -10,6 +10,11 @@ import './index.css'
 import { queryClient } from './shared/lib/api/queryClient'
 import { createAppRouter } from './app/router'
 
+if (import.meta.env.MODE === 'demo') {
+  const { startDemo } = await import('./mocks/startDemo')
+  await startDemo()
+}
+
 const router = createAppRouter()
 
 createRoot(document.getElementById('root')!).render(

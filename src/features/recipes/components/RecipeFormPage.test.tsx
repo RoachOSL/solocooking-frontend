@@ -2,7 +2,8 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { delay, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import {
@@ -15,29 +16,28 @@ import {
   searchIngredientsHandler,
 } from '@/shared/lib/api/__generated__/handlers'
 import { createRecipeDTO } from '@/shared/lib/api/__generated__/mocks'
-import { REJECTED_RECIPE_NAME } from '@/test/msw/handlers'
 import { server } from '@/test/msw/server'
 import { openPage } from '@/test/openPage'
 
-function fill(label: string, value: string) {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+async function fill(label: string, value: string) {
+  await userEvent.type(screen.getByLabelText(label), value)
 }
 
 async function pickIngredient(name: string) {
-  fireEvent.change(screen.getByLabelText('Ingredient'), {
-    target: { value: name },
-  })
-  fireEvent.click(await screen.findByRole('option', { name: new RegExp(name) }))
+  await fill('Ingredient', name)
+  await userEvent.click(
+    await screen.findByRole('option', { name: new RegExp(name) }),
+  )
 }
 
 async function fillValidRecipe(name: string) {
-  fill('Name', name)
-  fill('Image URL (optional)', 'https://example.com/pasta.jpg')
-  fill('Description', 'Weeknight staple')
-  fill('Section 1', 'Base')
+  await fill('Name', name)
+  await fill('Image URL (optional)', 'https://example.com/pasta.jpg')
+  await fill('Description', 'Weeknight staple')
+  await fill('Section 1', 'Base')
   await pickIngredient('black pepper')
-  fill('Amount', '2')
-  fill('Unit', 'g')
+  await fill('Amount', '2')
+  await userEvent.selectOptions(screen.getByLabelText('Unit'), 'g')
 }
 
 describe('RecipeFormPage', () => {
@@ -51,7 +51,7 @@ describe('RecipeFormPage', () => {
     )
     await openPage('/recipes/new')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
 
     expect(await screen.findByText('Name is required')).toBeInTheDocument()
     expect(posted).toBe(false)
@@ -68,7 +68,7 @@ describe('RecipeFormPage', () => {
     await openPage('/recipes/new')
 
     await fillValidRecipe('Tomato pasta')
-    fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
 
     await waitFor(() =>
       expect(body).toEqual({
@@ -92,10 +92,18 @@ describe('RecipeFormPage', () => {
   })
 
   it('maps a 400 field error onto the matching input', async () => {
+    server.use(
+      createRecipeHandler(() =>
+        createRecipeHandlerResponse400({
+          status: 400,
+          errors: { name: 'That name is not allowed.' },
+        }),
+      ),
+    )
     await openPage('/recipes/new')
 
-    await fillValidRecipe(REJECTED_RECIPE_NAME)
-    fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+    await fillValidRecipe('Tomato pasta')
+    await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
 
     expect(
       await screen.findByText('That name is not allowed.'),
@@ -125,7 +133,7 @@ describe('RecipeFormPage', () => {
     await openPage('/recipes/new')
 
     await fillValidRecipe('Tomato pasta')
-    fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
 
     expect(await screen.findByText('Too much pepper.')).toBeInTheDocument()
     expect(screen.getByLabelText('Amount')).toHaveAccessibleDescription(
@@ -145,7 +153,7 @@ describe('RecipeFormPage', () => {
     await openPage('/recipes/new')
 
     await fillValidRecipe('Tomato pasta')
-    fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
 
     expect(await screen.findByText('Too many tags.')).toBeInTheDocument()
   })
@@ -155,7 +163,7 @@ describe('RecipeFormPage', () => {
     await openPage('/recipes/new')
 
     await fillValidRecipe('Tomato pasta')
-    fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
 
     expect(
       await screen.findByText(/One of the picked ingredients no longer exists/),
@@ -174,9 +182,9 @@ describe('RecipeFormPage', () => {
     await openPage('/recipes/new')
 
     await fillValidRecipe('Tomato pasta')
-    fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
     await waitFor(() => expect(isSaveRequested).toBe(true))
-    fireEvent.click(screen.getByRole('link', { name: 'Ingredients' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Ingredients' }))
     await delay(100)
 
     expect(
@@ -190,10 +198,10 @@ describe('RecipeFormPage', () => {
   it('adds a missing ingredient from the picker and selects it', async () => {
     await openPage('/recipes/new')
 
-    fireEvent.change(screen.getByLabelText('Ingredient'), {
-      target: { value: 'Dill' },
-    })
-    fireEvent.click(await screen.findByRole('option', { name: 'Add “dill”' }))
+    await fill('Ingredient', 'Dill')
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Add “dill”' }),
+    )
 
     await waitFor(() =>
       expect(screen.getByLabelText('Ingredient')).toHaveValue('dill'),
@@ -205,15 +213,14 @@ describe('RecipeFormPage', () => {
     await openPage('/recipes/new')
     const picker = screen.getByLabelText('Ingredient')
 
-    fireEvent.change(picker, { target: { value: 'olive' } })
+    await userEvent.type(picker, 'olive')
     await waitFor(() =>
       expect(
         screen.queryByRole('option', { name: 'black pepper' }),
       ).not.toBeInTheDocument(),
     )
     await screen.findByRole('option', { name: 'olive oil' })
-    fireEvent.keyDown(picker, { key: 'ArrowDown' })
-    fireEvent.keyDown(picker, { key: 'Enter' })
+    await userEvent.keyboard('{ArrowDown}{Enter}')
 
     expect(picker).toHaveValue('olive oil')
   })
@@ -228,10 +235,10 @@ describe('RecipeFormPage', () => {
     )
     await openPage('/recipes/new')
 
-    fireEvent.change(screen.getByLabelText('Ingredient'), {
-      target: { value: 'dill' },
-    })
-    fireEvent.click(await screen.findByRole('option', { name: 'Add “dill”' }))
+    await fill('Ingredient', 'dill')
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Add “dill”' }),
+    )
 
     expect(
       await screen.findByText('That name is already taken.'),
@@ -246,10 +253,10 @@ describe('RecipeFormPage', () => {
     )
     await openPage('/recipes/new', { retry: 1 })
     const picker = screen.getByLabelText('Ingredient')
-    fireEvent.focus(picker)
+    await userEvent.click(picker)
     await screen.findByRole('option', { name: 'black pepper' })
 
-    fireEvent.change(picker, { target: { value: 'olive' } })
+    await userEvent.type(picker, 'olive')
 
     expect(await screen.findByText('Still searching…')).toBeInTheDocument()
     expect(
@@ -265,9 +272,7 @@ describe('RecipeFormPage', () => {
     )
     await openPage('/recipes/new')
 
-    fireEvent.change(screen.getByLabelText('Ingredient'), {
-      target: { value: 'olive' },
-    })
+    await fill('Ingredient', 'olive')
 
     expect(
       await screen.findByText(
@@ -277,7 +282,7 @@ describe('RecipeFormPage', () => {
     expect(screen.queryByText('No matches.')).not.toBeInTheDocument()
 
     server.resetHandlers()
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(
       await screen.findByRole('option', { name: 'olive oil' }),
     ).toBeInTheDocument()

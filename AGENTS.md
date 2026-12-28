@@ -14,7 +14,7 @@ React 19, TypeScript 6, Vite 8, Vitest 5, Tailwind CSS 4, TanStack Query 5, TanS
 
 The scripts are listed in the [README](README.md#scripts). One test file: `npm test -- src/app/theme/palettes.test.ts`.
 
-**To verify a change, run `npm run format:check`, `npm run lint`, `npm test` and `npm run build`.** This is what CI runs, and none of it needs the backend.
+**To verify a change, run `npm run format:check`, `npm run lint`, `npm test` and `npm run build`.** This is what CI runs, together with `npm run e2e`, and none of it needs the backend. Run `npm run e2e` after a change of a screen, the navigation or the demo data.
 
 - Check types with `npm run build` or `npx tsc -b`, never with `tsc --noEmit`. The main `tsconfig.json` only points to two others, so without `-b` the compiler checks nothing and still reports success.
 - Every own `.ts` and `.tsx` file starts with the copyright header. ESLint checks it, and `npm run lint -- --fix` adds it.
@@ -30,6 +30,8 @@ What this project does today. Follow it in new code, and do not migrate any of i
 | Shared rule                                                                                 | Here                                                                |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | Every text goes through the translation layer (`domains/frontend.md`, Internationalization) | The interface is in English only, with the texts in the components. |
+
+Browser tests use only made-up answers (`npm run e2e`). Tests on the real backend, which the shared rules ask for, are planned but do not exist yet.
 
 ## Architecture
 
@@ -74,6 +76,13 @@ What this project does today. Follow it in new code, and do not migrate any of i
 - Every route sets `staticData.title`, and the types require it. The shell uses it for the page title and to announce the page to a screen reader.
 - The home page shows made-up data below its first section and sends no requests. The chef level in the header is made up too.
 - `scrollbar-gutter: stable` in `src/index.css` keeps the page from jumping sideways between a short and a long route.
+
+### Demo and browser tests
+
+- `src/mocks/fakeBackend.ts` answers the requests in the Vitest tests and in the demo, each with its own data. **A new endpoint that a screen uses gets its answer there**; without it the demo returns a 501 and the browser tests fail.
+- The demo keeps changes in memory, so a reload brings the first data back. `demoData.ts` holds a very long name and recipes without a picture on purpose.
+- Only `src/main.tsx` starts the demo, behind a check of the mode. `forbidDemoCode` in `vite.config.ts` stops a normal build that contains `src/mocks` or MSW.
+- `npm run e2e` tests a build of the demo, not the development server. It does not show whether the page and the real backend fit together.
 
 ## Look
 
