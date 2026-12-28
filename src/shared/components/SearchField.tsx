@@ -7,10 +7,6 @@ import { Search } from 'lucide-react'
 import { Input } from '@/shared/components/ui/input'
 import { cn } from '@/shared/lib/utils'
 
-// The icon's offset and the input's left padding are one measurement; two
-// copies drift. `className` styles the wrapper, since that is what callers
-// place; `children` renders inside it, for adornments the field itself should
-// not know about.
 export function SearchField({
   className,
   children,

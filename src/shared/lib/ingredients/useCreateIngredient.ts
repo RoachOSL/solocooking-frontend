@@ -10,7 +10,6 @@ export function useCreateIngredient() {
   const invalidate = useInvalidateIngredients()
   return useMutation({
     ...createIngredientMutationOptions(),
-    // Form shows the error inline, so suppress the global error toast.
     meta: { successMessage: 'Ingredient added', toastError: false },
     onSuccess: invalidate,
   })

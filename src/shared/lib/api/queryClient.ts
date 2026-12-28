@@ -15,8 +15,6 @@ declare module '@tanstack/react-query' {
   }
 }
 
-// Cache-level callbacks fire even after the triggering component unmounts,
-// which `.mutate(_, { onError })` does not — so a closed dialog still reports.
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     mutationCache: new MutationCache({

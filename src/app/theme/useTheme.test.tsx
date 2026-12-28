@@ -6,10 +6,6 @@ import { fireEvent, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { openPage } from '@/test/openPage'
 
-// Palette and theme are paired: soloCookingSystem has no light mode, so
-// entering it forces dark and going light drops it. Break the pairing and the
-// app reaches a state whose tokens do not exist in src/index.css.
-
 function setAppearance(palette: string, theme: 'light' | 'dark') {
   localStorage.setItem('palette', palette)
   localStorage.setItem('theme', theme)

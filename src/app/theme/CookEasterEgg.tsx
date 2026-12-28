@@ -10,7 +10,6 @@ interface CookEasterEggProps {
   onCook: () => void
 }
 
-// The flash doubles as cover for whatever the parent hangs on onCook.
 export function CookEasterEgg({ onCook }: CookEasterEggProps) {
   const [flashing, setFlashing] = useState(false)
 
@@ -30,8 +29,6 @@ export function CookEasterEgg({ onCook }: CookEasterEggProps) {
       >
         <CookingPot aria-hidden className="size-5" />
       </button>
-      {/* Portalled out of the header, whose z-index would trap the flash below
-          the page content. */}
       {flashing &&
         createPortal(
           <div

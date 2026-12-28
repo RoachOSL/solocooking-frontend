@@ -47,7 +47,7 @@ What this project does today. Follow it in new code, and do not migrate any of i
 
 ### Results of changes
 
-- **The result of every mutation is reported in one place, the `MutationCache` in `src/shared/lib/api/queryClient.ts`.** The mutation only sets its `meta`: `successMessage` shows a toast, and `toastError: false` turns off the error toast where the form shows the error itself.
+- **The result of every mutation is reported in one place, the `MutationCache` in `src/shared/lib/api/queryClient.ts`.** The mutation only sets its `meta`: `successMessage` shows a toast, and `toastError: false` turns off the error toast where the form shows the error itself. It works also when the component that started the change is already gone, which `onError` of `mutate` does not.
 - Creating and editing keep the form open until success. Deleting an ingredient is optimistic: the row disappears at once and comes back with a toast when the server refuses.
 
 ### Forms
@@ -72,13 +72,15 @@ What this project does today. Follow it in new code, and do not migrate any of i
 - **A full page of a list ends on a full row at every screen width**, so the page size divides by every number of columns. For ingredients this is in `src/features/ingredients/catalogGrid.ts`, for recipes in `RecipeListPage.tsx`, both with a test.
 - `GlobalLoadingBar` is the only global sign of loading, and covers every request by itself. Lists keep the previous results on screen, dimmed, while new ones load.
 - Every route sets `staticData.title`, and the types require it. The shell uses it for the page title and to announce the page to a screen reader.
-- The home page shows made-up data below its first section and sends no requests.
+- The home page shows made-up data below its first section and sends no requests. The chef level in the header is made up too.
+- `scrollbar-gutter: stable` in `src/index.css` keeps the page from jumping sideways between a short and a long route.
 
 ## Look
 
 - **Never change the value of a colour token in `src/index.css` without the owner's approval.** The palette is the identity of the product, and one value changes every screen. Propose it instead: the token, the current and the new value, and the screens it changes. Choosing another existing token for an element needs no approval.
 - There are three looks: `ember` light, `ember` dark and `soloCookingSystem`, which is dark only. `ember` is the main one, so pictures and the logo are made for it alone.
-- `soloCookingSystem` is an easter egg, reached by clicking the pot in the header. Users choose only between light and dark, so do not add a palette picker.
+- Dark is the default on purpose, instead of the setting of the system.
+- `soloCookingSystem` is an easter egg, reached by clicking the pot in the header. It has no light block, because the selector of that block would match in dark mode too. Users choose only between light and dark, so do not add a palette picker.
 - `PALETTE_MODES` in `src/app/theme/palettes.ts` says which modes a palette has, and `App` applies it. **A component never checks which palette is on.** If one has to, stop and raise it, because the second palette is then no longer free.
 - Each look has its own block in `src/index.css` with the full set of tokens, and none takes values from another. A new token goes into all three, and `palettes.test.ts` fails when one misses it.
 - The script in `index.html` sets the look before the first paint. Its keys and values must match `palettes.ts` and `useTheme.ts`.

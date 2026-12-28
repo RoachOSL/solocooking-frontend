@@ -11,8 +11,6 @@ import {
 const [BROWSE_KEY] = getIngredientsQueryKey()
 const [SEARCH_KEY] = searchIngredientsQueryKey({ query: { name: '' } })
 
-// Any write stales the catalog across every page and term. Matching on the
-// generated `url` covers both endpoints without restating each key's params.
 export function isIngredientList(queryKey: QueryKey) {
   const { url } = queryKey[0] as { url?: string }
   return url === BROWSE_KEY.url || url === SEARCH_KEY.url

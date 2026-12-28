@@ -3,31 +3,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ── Palettes ─────────────────────────────────────────────────────────────
-   Each palette/mode pair is a complete, standalone set of tokens — no block
-   inherits from or overrides another. That costs repetition and buys the
-   guarantee that a token can never leak across a palette or a mode: whichever
-   block matches is the only one that applies. src/app/theme/palettes.test.ts fails
-   the build if the blocks ever stop declaring the same token names, or if one
-   appears for a mode PALETTE_MODES does not list.
-
-   The palette lives in the data-palette attribute on <html> (set in
-   index.html before first paint), the mode in the .dark class. */
 :root {
   --radius: 0.625rem;
 }
 
-/* --accent is shadcn's neutral interaction surface — the hover behind outline
-   and ghost buttons — so it stays a quiet tint of the page. The palette's
-   decorative color lives in --highlight, which nothing hovers: herb green on
-   cast iron, violet on navy.
-
-   Ember: cast-iron warm graphite, hot flame orange, herb-green highlight. Dark is
-   the face; light is tuned to keep the same energy — deep secondary text, firm
-   borders, a card that separates from the page instead of melting into it. */
 [data-palette='ember'] {
-  /* Tells the browser how to paint what CSS cannot reach: scrollbars, the
-     native <select> dropdown, form control internals. */
   color-scheme: light;
   --background: oklch(0.955 0.009 80);
   --foreground: oklch(0.24 0.014 60);
@@ -49,13 +29,7 @@
   --border: oklch(0.85 0.016 75);
   --input: oklch(0.85 0.016 75);
   --ring: oklch(0.62 0.16 42);
-  /* Brand drives the pot logo and the COOK easter egg: ember red on every
-     palette, lightened for dark backgrounds. */
   --brand: #d8402f;
-  /* The COOK! flash: a gradient fill clipped to the letters, a hard offset
-     shadow with no blur, and a wide halo outside both so the letterforms stay
-     sharp. Each palette casts it in its own colors — the pot that triggers it
-     stays --brand. */
   --flash-gradient: linear-gradient(
     120deg,
     #f08a2c 0%,
@@ -64,8 +38,6 @@
   );
   --flash-shadow: #7a2a12;
   --flash-glow: oklch(0.65 0.2 35 / 30%);
-  /* Card elevation. Light mode carries a real drop shadow tinted with the
-     palette; dark mode leans on the border, where a shadow would be invisible. */
   --card-shadow:
     0 1px 2px oklch(0.24 0.014 60 / 8%),
     0 6px 18px -10px oklch(0.24 0.014 60 / 18%);
@@ -105,9 +77,6 @@
   --card-shadow: 0 1px 2px oklch(0 0 0 / 40%);
 }
 
-/* SoloCooking System: deep navy, neon blue, violet accent. Unlocked by the pot
-   easter egg, and dark only — see PALETTE_MODES in src/app/theme/palettes.ts. There
-   is deliberately no light block: the neon reads as ordinary blue on white. */
 [data-palette='soloCookingSystem'].dark {
   color-scheme: dark;
   --background: #080b1c;
@@ -131,9 +100,6 @@
   --input: oklch(0.72 0.14 292 / 32%);
   --ring: #4cc0ff;
   --brand: #ff5a45;
-  /* Blue carries the flash: bright at the edges, deep in the middle of the
-     stroke, with violet only as a tail on the last stop. The shadow is deep
-     blue rather than violet so the whole thing stays cold and dark. */
   --flash-gradient: linear-gradient(
     120deg,
     #7fd6ff 0%,
@@ -143,9 +109,6 @@
   );
   --flash-shadow: #0a2a6b;
   --flash-glow: oklch(0.68 0.17 250 / 60%);
-  /* Cards read as lit panels rather than raised paper: a hard contact shadow,
-     a tight blue core and a wide violet halo. The signature of this palette,
-     and the main place its violet is actually visible. */
   --card-shadow:
     0 1px 2px oklch(0 0 0 / 55%), 0 0 16px -8px oklch(0.72 0.16 250 / 40%),
     0 0 36px -12px oklch(0.62 0.23 300 / 60%);
@@ -184,10 +147,6 @@
   * {
     @apply border-border outline-ring;
   }
-  /* Reserve the scrollbar gutter on every page, scrolling or not. Without it a
-     short route (the home page) has no scrollbar and a long one (the ingredient
-     catalog) does, so the viewport changes width between routes and everything
-     centered by mx-auto jumps sideways on navigation. */
   html {
     scrollbar-gutter: stable;
   }
@@ -196,8 +155,6 @@
   }
 }
 
-/* Starts fully off the left edge and leaves fully off the right, so the rail is
-   never half-lit at the turn. */
 @keyframes loading-sweep {
   from {
     transform: translateX(-100%);
@@ -208,14 +165,10 @@
 }
 
 @layer components {
-  /* Indeterminate on purpose — no request reports how far along it is, so a
-     filling bar would be inventing a number. ease-in-out carries the character:
-     heat travelling along a burner, not a block sliding on a rail. */
   .loading-sweep {
     animation: loading-sweep 1.15s ease-in-out infinite;
   }
 
-  /* Reduced motion takes the travel, not the signal. */
   @media (prefers-reduced-motion: reduce) {
     .loading-sweep {
       animation: none;
@@ -224,15 +177,6 @@
     }
   }
 
-  /* The COOK! flash is extruded, not duplicated: one shadow per pixel of depth
-     fills the whole side wall. A single offset copy only reads as 3D on round
-     letters, where the offset shape still touches the original — on straight
-     stems it separates into two flat letters.
-
-     The first two layers are darkened into a keyline. Without it the gradient
-     face touches the side wall directly and loses the contrast it used to get
-     from the page behind it. The halo is doubled so it still reaches past the
-     solid mass the extrusion now casts. */
   .flash-extrude {
     --flash-edge: color-mix(in oklab, var(--flash-shadow) 55%, #000);
     text-shadow:

@@ -23,7 +23,6 @@ function fill(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
-// Search the picker, wait for the option, and select it.
 async function pickIngredient(name: string) {
   fireEvent.change(screen.getByLabelText('Ingredient'), {
     target: { value: name },
@@ -31,7 +30,6 @@ async function pickIngredient(name: string) {
   fireEvent.click(await screen.findByRole('option', { name: new RegExp(name) }))
 }
 
-// Fill every required field with a valid entry; `name` varies per test.
 async function fillValidRecipe(name: string) {
   fill('Name', name)
   fill('Image URL (optional)', 'https://example.com/pasta.jpg')
@@ -96,7 +94,6 @@ describe('RecipeFormPage', () => {
   it('maps a 400 field error onto the matching input', async () => {
     await openPage('/recipes/new')
 
-    // The reserved name drives the seeded 400 with an `errors.name` message.
     await fillValidRecipe(REJECTED_RECIPE_NAME)
     fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
 
