@@ -3,6 +3,7 @@
  */
 
 import { Flame } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/components/ui/button'
 
 interface EmbersToggleProps {
@@ -11,14 +12,14 @@ interface EmbersToggleProps {
 }
 
 export function EmbersToggle({ enabled, onToggle }: EmbersToggleProps) {
+  const { t } = useTranslation()
+
   return (
     <Button
       variant="ghost"
       size="icon"
       aria-pressed={enabled}
-      aria-label={
-        enabled ? 'Turn off background embers' : 'Turn on background embers'
-      }
+      aria-label={t(enabled ? 'shell.turnEmbersOff' : 'shell.turnEmbersOn')}
       onClick={onToggle}
     >
       <Flame className={enabled ? 'text-primary' : 'text-muted-foreground'} />

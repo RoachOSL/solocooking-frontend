@@ -16,6 +16,7 @@ export default defineConfig({
   use: {
     baseURL: ADDRESS,
     channel: 'msedge',
+    locale: 'en-US',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },

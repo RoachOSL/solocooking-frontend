@@ -4,6 +4,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useIsFetching, useIsMutating } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 
 const SHOW_AFTER_MS = 250
 const MIN_VISIBLE_MS = 400
@@ -40,6 +41,7 @@ function useSustained(active: boolean) {
 }
 
 export function GlobalLoadingBar() {
+  const { t } = useTranslation()
   const busy = useIsFetching() + useIsMutating() > 0
   const visible = useSustained(busy)
 
@@ -50,7 +52,7 @@ export function GlobalLoadingBar() {
   return (
     <div
       role="progressbar"
-      aria-label="Loading"
+      aria-label={t('common.loading')}
       className="absolute inset-x-0 -bottom-px h-0.5 overflow-hidden bg-primary/15"
     >
       <div className="loading-sweep h-full w-1/4 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_8px_1px_var(--color-primary)]" />

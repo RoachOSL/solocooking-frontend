@@ -4,6 +4,7 @@
 
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { Plus } from 'lucide-react'
 import {
   Card,
@@ -16,12 +17,14 @@ import { ListPagination } from '@/shared/components/ListPagination'
 import { LoadError } from '@/shared/components/LoadError'
 import { Button } from '@/shared/components/ui/button'
 import { PageSection } from '@/shared/components/PageSection'
+import { formatDate } from '@/shared/i18n/i18n'
 import { cn } from '@/shared/lib/utils'
 import { useRecipes } from '../api/useRecipes'
 
 const PAGE_SIZE = 24
 
 export function RecipeListPage() {
+  const { t } = useTranslation()
   const [page, setPage] = useState(0)
   const { data, isPending, isError, error, refetch, isPlaceholderData } =
     useRecipes({ page, size: PAGE_SIZE })
@@ -29,23 +32,27 @@ export function RecipeListPage() {
   return (
     <PageSection>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Recipes</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">
+          {t('recipes.title')}
+        </h1>
         <Button asChild>
           <Link to="/recipes/new">
             <Plus aria-hidden className="size-4" />
-            New recipe
+            {t('recipes.newRecipe')}
           </Link>
         </Button>
       </div>
 
-      {isPending && <p className="text-muted-foreground">Loading recipes…</p>}
+      {isPending && (
+        <p className="text-muted-foreground">{t('recipes.loading')}</p>
+      )}
 
       {isError && (
         <LoadError message={error.message} onRetry={() => refetch()} />
       )}
 
       {data && data.content.length === 0 && (
-        <p className="text-muted-foreground">No recipes yet.</p>
+        <p className="text-muted-foreground">{t('recipes.empty')}</p>
       )}
 
       {data && data.content.length > 0 && (
@@ -63,7 +70,12 @@ export function RecipeListPage() {
                   params={{ recipeId: recipe.id }}
                   className="block h-full"
                 >
-                  <Card className="h-full transition-colors hover:border-ring">
+                  <Card
+                    className={cn(
+                      'h-full transition-colors hover:border-ring',
+                      recipe.imageUrl && 'pt-0',
+                    )}
+                  >
                     {recipe.imageUrl && (
                       <img
                         src={recipe.imageUrl}
@@ -80,7 +92,9 @@ export function RecipeListPage() {
                       )}
                     </CardHeader>
                     <CardContent className="text-xs text-muted-foreground">
-                      Updated {new Date(recipe.updatedAt).toLocaleDateString()}
+                      {t('recipes.updatedOn', {
+                        date: formatDate(recipe.updatedAt),
+                      })}
                     </CardContent>
                   </Card>
                 </Link>

@@ -17,6 +17,20 @@ const HIGHER_LAYERS = ['**/features/**', '**/app/**', '**/routes/**']
 const FEATURE_MESSAGE =
   'A feature must not depend on another feature, the app or a route.'
 
+const TEXT = '[value=/\\p{L}/u]'
+const TEXT_ATTRIBUTES =
+  'JSXAttribute[name.name=/^(aria-label|alt|title|placeholder|label|hint|description|message)$/]'
+const SHOWN_VALUES = `:matches(${TEXT_ATTRIBUTES}, JSXElement, JSXFragment) > JSXExpressionContainer`
+
+const HARDCODED_TEXTS = [
+  `JSXText${TEXT}`,
+  `${TEXT_ATTRIBUTES} > Literal${TEXT}:not([value=/^https?:/])`,
+  `${SHOWN_VALUES} > Literal${TEXT}`,
+  `${SHOWN_VALUES} > :matches(ConditionalExpression, LogicalExpression) > Literal${TEXT}`,
+  `${SHOWN_VALUES} > TemplateLiteral > TemplateElement[value.raw=/\\p{L}/u]`,
+  `${SHOWN_VALUES} > ConditionalExpression > TemplateLiteral > TemplateElement[value.raw=/\\p{L}/u]`,
+]
+
 function forbidImports(files, group, message) {
   return {
     files,
@@ -56,6 +70,19 @@ export default defineConfig([
     files: ['src/shared/components/ui/**/*.{ts,tsx}'],
     rules: {
       'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['src/**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...HARDCODED_TEXTS.map((selector) => ({
+          selector,
+          message: 'Put the text in src/shared/i18n and show it with t().',
+        })),
+      ],
     },
   },
   forbidImports(

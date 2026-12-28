@@ -12,7 +12,7 @@ export function useCreateRecipe() {
   const queryClient = useQueryClient()
   return useMutation({
     ...createRecipeMutationOptions(),
-    meta: { successMessage: 'Recipe added', toastError: false },
+    meta: { successMessage: 'recipeAdded', toastError: false },
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: getRecipesQueryKey() }),
   })

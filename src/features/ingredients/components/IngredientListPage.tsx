@@ -3,6 +3,7 @@
  */
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ImagePlus, Pencil, Plus } from 'lucide-react'
 import { ListPagination } from '@/shared/components/ListPagination'
 import { LoadError } from '@/shared/components/LoadError'
@@ -34,9 +35,11 @@ interface DialogState extends DialogContent {
 }
 
 function CatalogSkeleton() {
+  const { t } = useTranslation()
+
   return (
     <div role="status">
-      <span className="sr-only">Loading ingredients…</span>
+      <span className="sr-only">{t('ingredients.loading')}</span>
       <ul aria-hidden className={CARD_GRID}>
         {Array.from({ length: SKELETON_COUNT }, (_, index) => (
           <li
@@ -58,6 +61,7 @@ function CatalogSkeleton() {
 }
 
 export function IngredientListPage() {
+  const { t } = useTranslation()
   const [term, setTerm] = useState('')
   const [page, setPage] = useState(0)
   const [dialog, setDialog] = useState<DialogState>({
@@ -91,18 +95,18 @@ export function IngredientListPage() {
 
   return (
     <PageSection>
-      <h1 className="text-3xl font-semibold tracking-tight">Ingredients</h1>
-      <p className="mt-2 text-muted-foreground">
-        Everything the pantry knows about. Search it, or add what is missing.
-      </p>
+      <h1 className="text-3xl font-semibold tracking-tight">
+        {t('ingredients.title')}
+      </h1>
+      <p className="mt-2 text-muted-foreground">{t('ingredients.intro')}</p>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <SearchField
           value={term}
           onChange={(event) => changeTerm(event.target.value)}
           maxLength={INGREDIENT_NAME_MAX_LENGTH}
-          aria-label="Search or add an ingredient"
-          placeholder="Search or add an ingredient…"
+          aria-label={t('ingredients.searchLabel')}
+          placeholder={t('ingredients.searchPlaceholder')}
           className="min-w-64 flex-1"
         />
         <Button
@@ -113,7 +117,9 @@ export function IngredientListPage() {
         >
           <Plus aria-hidden className="size-4" />
           <span className="truncate">
-            {canAdd ? `Add ${normalizedName}` : 'New ingredient'}
+            {canAdd
+              ? t('ingredients.add', { name: normalizedName })
+              : t('ingredients.newIngredient')}
           </span>
         </Button>
       </div>
@@ -128,8 +134,8 @@ export function IngredientListPage() {
         {data && !isPlaceholderData && data.content.length === 0 && (
           <p className="text-muted-foreground">
             {searchedTerm
-              ? `Nothing matches “${searchedTerm}”.`
-              : 'The catalog is empty.'}
+              ? t('ingredients.noMatches', { term: searchedTerm })
+              : t('ingredients.empty')}
           </p>
         )}
 

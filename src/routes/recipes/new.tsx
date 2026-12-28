@@ -7,5 +7,5 @@ import { RecipeFormPage } from '@/features/recipes/components/RecipeFormPage'
 
 export const Route = createFileRoute('/recipes/new')({
   component: RecipeFormPage,
-  staticData: { title: 'New recipe' },
+  staticData: { title: 'newRecipe' },
 })

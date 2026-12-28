@@ -7,5 +7,5 @@ import { App } from '@/app/App'
 
 export const Route = createRootRoute({
   component: App,
-  staticData: { title: 'Not found' },
+  staticData: { title: 'notFound' },
 })

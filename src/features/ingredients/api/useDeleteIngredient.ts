@@ -20,7 +20,7 @@ export function useDeleteIngredient() {
   }
   return useMutation({
     ...deleteIngredientMutationOptions(),
-    meta: { successMessage: 'Ingredient deleted' },
+    meta: { successMessage: 'ingredientDeleted' },
     onMutate: async (variables) => {
       const { ingredientId } = variables.path
       await queryClient.cancelQueries(listFilter)

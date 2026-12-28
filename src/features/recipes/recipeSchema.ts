@@ -3,6 +3,8 @@
  */
 
 import { z } from 'zod'
+import type { en } from '@/shared/i18n/en'
+import { i18n } from '@/shared/i18n/i18n'
 import type { CreateRecipeRequest } from '@/shared/lib/api/__generated__/types'
 import {
   createRecipeIngredientRequestSchema,
@@ -31,23 +33,29 @@ export const EMPTY_INGREDIENT = {
 }
 export const EMPTY_SECTION = { name: '', ingredients: [EMPTY_INGREDIENT] }
 
+function translated(key: keyof typeof en.recipeForm.errors) {
+  return { error: () => i18n.t(`recipeForm.errors.${key}`) }
+}
+
 const ingredientSchema = z.object({
-  ingredientId: z.string().min(1, 'Pick an ingredient'),
+  ingredientId: z.string().min(1, translated('ingredientMissing')),
   amount: z
     .string()
-    .min(1, 'Amount is required')
-    .refine((value) => Number(value) > 0, 'Amount must be greater than 0'),
-  unit: ingredient.unit.trim().min(1, 'Unit is required'),
+    .min(1, translated('amountMissing'))
+    .refine((value) => Number(value) > 0, translated('amountNotPositive')),
+  unit: ingredient.unit.trim().min(1, translated('unitMissing')),
   note: ingredient.note,
 })
 
 const sectionSchema = z.object({
-  name: section.name.trim().min(1, 'Section name is required'),
-  ingredients: z.array(ingredientSchema).min(1, 'Add at least one ingredient'),
+  name: section.name.trim().min(1, translated('sectionNameMissing')),
+  ingredients: z
+    .array(ingredientSchema)
+    .min(1, translated('ingredientsMissing')),
 })
 
 export const recipeSchema = z.object({
-  name: recipe.name.trim().min(1, 'Name is required'),
+  name: recipe.name.trim().min(1, translated('nameMissing')),
   imageUrl: z
     .string()
     .trim()
@@ -61,14 +69,16 @@ export const recipeSchema = z.object({
           path: [],
           message:
             issue.code === 'invalid_format'
-              ? 'Must start with http:// or https://'
+              ? i18n.t('recipeForm.errors.imageUrlInvalid')
               : issue.message,
         })
       }
     })
     .transform((value) => value || undefined),
-  description: recipe.description.trim().min(1, 'Description is required'),
-  sections: z.array(sectionSchema).min(1, 'Add at least one section'),
+  description: recipe.description
+    .trim()
+    .min(1, translated('descriptionMissing')),
+  sections: z.array(sectionSchema).min(1, translated('sectionsMissing')),
 })
 
 export type RecipeFormInput = z.input<typeof recipeSchema>
