@@ -8,7 +8,7 @@ The files are in `D:/Projekty/agent-kit`: `rules/domains/frontend.md`, then `rul
 
 ## Versions
 
-React 19, TypeScript 6, Vite 8, Vitest 4, Tailwind CSS 4, TanStack Query 5, React Router 7 (library mode), Zod 4, shadcn/ui (`new-york`, `neutral`). Exact versions are in `package-lock.json`, and the Node version is in `.nvmrc`.
+React 19, TypeScript 6, Vite 8, Vitest 5, Tailwind CSS 4, TanStack Query 5, React Router 7 (library mode), Zod 4, shadcn/ui (`new-york`, `neutral`). Exact versions are in `package-lock.json`, and the Node version is in `.nvmrc`.
 
 ## Build, test, format
 
