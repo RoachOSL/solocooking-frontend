@@ -11,7 +11,7 @@ MSW. The architecture and the project's decisions are in [AGENTS.md](AGENTS.md).
 
 ## Requirements
 
-- Node 24 (see `.nvmrc`; `nvm use` picks it up)
+- Node 26 (see `.nvmrc`; `nvm use` picks it up)
 - Backend running on `http://localhost:8080` — only for live data and
   `npm run spec:update`; dev server, tests and build work without it
 
