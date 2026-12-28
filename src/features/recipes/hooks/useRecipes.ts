@@ -3,11 +3,14 @@
  */
 
 import { useQuery } from '@tanstack/react-query'
-import { getRecipesOptions } from '@/shared/lib/api/__generated__/@tanstack/react-query.gen'
-import type { GetRecipesData } from '@/shared/lib/api/__generated__'
+import { getRecipesQueryOptions } from '@/shared/lib/api/__generated__/hooks'
 
-export type GetRecipesParams = NonNullable<GetRecipesData['query']>
+type GetRecipesOptions = NonNullable<
+  Parameters<typeof getRecipesQueryOptions>[0]
+>
+
+export type GetRecipesParams = NonNullable<GetRecipesOptions['query']>
 
 export function useRecipes(params: GetRecipesParams = {}) {
-  return useQuery(getRecipesOptions({ query: params }))
+  return useQuery(getRecipesQueryOptions({ query: params }))
 }

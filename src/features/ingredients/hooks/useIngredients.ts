@@ -12,25 +12,30 @@ import {
   type UseQueryOptions,
 } from '@tanstack/react-query'
 import {
-  createIngredientMutation,
-  deleteIngredientMutation,
-  getIngredientsOptions,
-  searchIngredientsOptions,
-  updateIngredientMutation,
-} from '@/shared/lib/api/__generated__/@tanstack/react-query.gen'
+  createIngredientMutationOptions,
+  deleteIngredientMutationOptions,
+  getIngredientsQueryKey,
+  getIngredientsQueryOptions,
+  searchIngredientsQueryKey,
+  searchIngredientsQueryOptions,
+  updateIngredientMutationOptions,
+} from '@/shared/lib/api/__generated__/hooks'
 import type {
-  IngredientDto,
-  PageResponseIngredientDto,
-} from '@/shared/lib/api/__generated__'
+  IngredientDTO,
+  PageResponseIngredientDTO,
+} from '@/shared/lib/api/__generated__/types'
 
-type IngredientListData = { content: IngredientDto[] }
+type IngredientListData = { content: IngredientDTO[] }
 type CatalogParams = { page?: number; size?: number }
 
+const [BROWSE_KEY] = getIngredientsQueryKey()
+const [SEARCH_KEY] = searchIngredientsQueryKey({ query: { name: '' } })
+
 // Any write stales the catalog across every page and term. Matching on the
-// generated `_id` covers both endpoints without restating each key's params.
+// generated `url` covers both endpoints without restating each key's params.
 function isIngredientList(queryKey: QueryKey) {
-  const { _id: id } = queryKey[0] as { _id?: string }
-  return id === 'getIngredients' || id === 'searchIngredients'
+  const { url } = queryKey[0] as { url?: string }
+  return url === BROWSE_KEY.url || url === SEARCH_KEY.url
 }
 
 const KEEP_LIST_ON_SCREEN = { placeholderData: keepPreviousData }
@@ -43,9 +48,9 @@ export function useIngredientCatalog(term: string, params: CatalogParams = {}) {
   // single observer can hold either. Same data shape, so the key is opaque here.
   const options = (
     trimmed
-      ? searchIngredientsOptions({ query: { name: trimmed, ...params } })
-      : getIngredientsOptions({ query: params })
-  ) as UseQueryOptions<PageResponseIngredientDto>
+      ? searchIngredientsQueryOptions({ query: { name: trimmed, ...params } })
+      : getIngredientsQueryOptions({ query: params })
+  ) as UseQueryOptions<PageResponseIngredientDTO>
   return useQuery({ ...options, ...KEEP_LIST_ON_SCREEN })
 }
 
@@ -60,7 +65,7 @@ function useInvalidateIngredients() {
 export function useCreateIngredient() {
   const invalidate = useInvalidateIngredients()
   return useMutation({
-    ...createIngredientMutation(),
+    ...createIngredientMutationOptions(),
     // Form shows the error inline, so suppress the global error toast.
     meta: { successMessage: 'Ingredient added', toastError: false },
     onSuccess: invalidate,
@@ -70,7 +75,7 @@ export function useCreateIngredient() {
 export function useUpdateIngredient() {
   const invalidate = useInvalidateIngredients()
   return useMutation({
-    ...updateIngredientMutation(),
+    ...updateIngredientMutationOptions(),
     meta: { successMessage: 'Ingredient updated', toastError: false },
     onSuccess: invalidate,
   })
@@ -83,7 +88,7 @@ export function useDeleteIngredient() {
     predicate: (query: Query) => isIngredientList(query.queryKey),
   }
   return useMutation({
-    ...deleteIngredientMutation(),
+    ...deleteIngredientMutationOptions(),
     meta: { successMessage: 'Ingredient deleted' },
     // Optimistically drop the row; onError restores the snapshot if the server
     // refuses (e.g. the ingredient is used by a recipe).

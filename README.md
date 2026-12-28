@@ -39,9 +39,9 @@ npm run dev        # http://localhost:5173, /api proxied to :8080
 ## API codegen
 
 The OpenAPI spec snapshot (`openapi.json`) is committed. `npm run generate`
-(Hey API) writes the typed client to `src/shared/lib/api/__generated__` and
-reuses the shared axios instance from `src/shared/lib/api/client.ts`, so
-interceptors apply to generated calls. Refresh the snapshot with
+(Kubb) writes the typed client, the test data and the MSW handlers to
+`src/shared/lib/api/__generated__`. The address, the timeout and the error
+handling are set in `src/shared/lib/api/client.ts`. Refresh the snapshot with
 `npm run spec:update` whenever the backend contract changes.
 
 ## Testing

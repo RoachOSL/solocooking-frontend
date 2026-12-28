@@ -7,7 +7,7 @@ import { Check, Plus } from 'lucide-react'
 import { Input } from '@/shared/components/ui/input'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { cn } from '@/shared/lib/utils'
-import type { IngredientDto } from '@/shared/lib/api/__generated__'
+import type { IngredientDTO } from '@/shared/lib/api/__generated__/types'
 import {
   useIngredientCatalog,
   useCreateIngredient,
@@ -17,8 +17,8 @@ import { normalizeName } from '../normalizeName'
 const RESULT_LIMIT = 8
 
 type IngredientPickerProps = {
-  value: IngredientDto | null
-  onChange: (ingredient: IngredientDto | null) => void
+  value: IngredientDTO | null
+  onChange: (ingredient: IngredientDTO | null) => void
   id?: string
   'aria-label'?: string
   'aria-invalid'?: boolean
@@ -81,7 +81,7 @@ export function IngredientPicker({
     return `${baseId}-option-${index}`
   }
 
-  function commit(ingredient: IngredientDto) {
+  function commit(ingredient: IngredientDTO) {
     onChange(ingredient)
     setQuery(ingredient.name)
     setOpen(false)

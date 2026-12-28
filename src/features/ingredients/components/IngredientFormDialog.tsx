@@ -22,7 +22,7 @@ import {
 import { Badge } from '@/shared/components/ui/badge'
 import { FIELD_SHELL, Input } from '@/shared/components/ui/input'
 import { UNITS } from '@/shared/lib/units'
-import type { IngredientDto } from '@/shared/lib/api/__generated__'
+import type { IngredientDTO } from '@/shared/lib/api/__generated__/types'
 import {
   useCreateIngredient,
   useDeleteIngredient,
@@ -57,7 +57,7 @@ function IngredientForm({
   onDone,
   onBusyChange,
 }: {
-  ingredient?: IngredientDto
+  ingredient?: IngredientDTO
   initialName: string
   onDone: () => void
   onBusyChange: (busy: boolean) => void
@@ -258,7 +258,7 @@ export function IngredientFormDialog({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  ingredient?: IngredientDto
+  ingredient?: IngredientDTO
   initialName?: string
 }) {
   const editing = ingredient !== undefined

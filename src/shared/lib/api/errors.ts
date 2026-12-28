@@ -3,6 +3,7 @@
  */
 
 import { isAxiosError } from 'axios'
+import { ResponseError } from './__generated__/.kubb/client'
 
 export class AppError extends Error {
   readonly status?: number
@@ -69,13 +70,13 @@ export function toAppError(error: unknown): AppError {
   }
 
   if (isAxiosError(error)) {
-    if (!error.response) {
-      return new AppError(
-        'Cannot reach the server. Check your connection and try again.',
-      )
-    }
+    return new AppError(
+      'Cannot reach the server. Check your connection and try again.',
+    )
+  }
 
-    const { status, data } = error.response
+  if (ResponseError.is(error)) {
+    const { status, data } = error
     const type = problemType(data)
     const known = type ? MESSAGE_BY_TYPE[type] : undefined
     if (known) {

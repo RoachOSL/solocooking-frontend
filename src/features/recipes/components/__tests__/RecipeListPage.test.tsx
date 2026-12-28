@@ -3,8 +3,9 @@
  */
 
 import { screen } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
+import { HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import { getRecipesHandler } from '@/shared/lib/api/__generated__/handlers'
 import { server } from '@/test/msw/server'
 import { openPage } from '@/test/openPage'
 
@@ -18,7 +19,7 @@ describe('RecipeListPage', () => {
 
   it('shows a friendly error with retry when the API fails', async () => {
     server.use(
-      http.get('/api/recipes', () =>
+      getRecipesHandler(() =>
         HttpResponse.json({ detail: 'boom' }, { status: 500 }),
       ),
     )

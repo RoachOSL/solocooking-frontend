@@ -3,19 +3,19 @@
  */
 
 import { z } from 'zod'
+import type { CreateRecipeRequest } from '@/shared/lib/api/__generated__/types'
 import {
-  zCreateRecipeRequest,
-  zCreateRecipeSectionRequest,
-  zCreateRecipeIngredientRequest,
-} from '@/shared/lib/api/__generated__/zod.gen'
-import type { CreateRecipeRequest } from '@/shared/lib/api/__generated__'
+  createRecipeIngredientRequestSchema,
+  createRecipeRequestSchema,
+  createRecipeSectionRequestSchema,
+} from '@/shared/lib/api/__generated__/zod'
 
 // Limits come from the generated schema; the form only layers UX rules on top.
 // Where the contract allows an empty required string (minLength 0), the form
 // still asks for non-empty — a nameless recipe is meaningless input.
-const recipe = zCreateRecipeRequest.shape
-const section = zCreateRecipeSectionRequest.shape
-const ingredient = zCreateRecipeIngredientRequest.shape
+const recipe = createRecipeRequestSchema.shape
+const section = createRecipeSectionRequestSchema.shape
+const ingredient = createRecipeIngredientRequestSchema.shape
 const imageUrlContract = recipe.imageUrl.unwrap().unwrap()
 
 const ingredientSchema = z.object({

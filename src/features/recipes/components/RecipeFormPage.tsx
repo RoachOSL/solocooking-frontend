@@ -20,7 +20,7 @@ import { FIELD_SHELL, Input } from '@/shared/components/ui/input'
 import { UNITS } from '@/shared/lib/units'
 import { cn } from '@/shared/lib/utils'
 import { IngredientPicker } from '@/features/ingredients'
-import type { IngredientDto } from '@/shared/lib/api/__generated__'
+import type { IngredientDTO } from '@/shared/lib/api/__generated__/types'
 import type { AppError } from '@/shared/lib/api/errors'
 import {
   recipeSchema,
@@ -87,7 +87,7 @@ function IngredientRow({
   // The picker speaks in whole ingredients; the form stores only the id. Hold
   // the picked ingredient here so the row can show its name, and mirror the id
   // into the field the schema validates.
-  const [selected, setSelected] = useState<IngredientDto | null>(null)
+  const [selected, setSelected] = useState<IngredientDTO | null>(null)
   const rowErrors = errors.sections?.[sectionIndex]?.ingredients?.[index]
   const base = `sections.${sectionIndex}.ingredients.${index}` as const
 

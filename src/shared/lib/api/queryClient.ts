@@ -4,6 +4,7 @@
 
 import { MutationCache, QueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import './client'
 
 declare module '@tanstack/react-query' {
   interface Register {
