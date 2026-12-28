@@ -2,7 +2,7 @@
  * Copyright (c) 2026 dev.soloprogramming
  */
 
-import type { EmberColorMode, EmberDensity } from './Embers'
+import type { EmberColorMode } from './Embers'
 
 // Lives in data-palette on <html>. Key and values must match the inline script
 // in index.html, which applies the palette before first paint.
@@ -23,15 +23,9 @@ export function supportsLight(palette: PaletteValue): boolean {
   return PALETTE_MODES[palette].includes('light')
 }
 
-interface EmberPreset {
-  density: EmberDensity
-  colorMode: EmberColorMode
-}
-
-// Part of the palette, not a user setting: fire over cast iron, mana over navy.
-export const EMBER_PRESETS: Record<PaletteValue, EmberPreset> = {
-  ember: { density: 'storm', colorMode: 'fire' },
-  soloCookingSystem: { density: 'storm', colorMode: 'mana' },
+export const EMBER_COLOR_MODES: Record<PaletteValue, EmberColorMode> = {
+  ember: 'fire',
+  soloCookingSystem: 'mana',
 }
 
 function isPaletteValue(value: string | null): value is PaletteValue {

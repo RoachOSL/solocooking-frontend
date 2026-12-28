@@ -9,7 +9,6 @@ import {
   createRecipeHandler,
   createRecipeHandlerResponse201,
   createRecipeHandlerResponse400,
-  createRecipeHandlerResponse404,
   deleteIngredientHandler,
   deleteIngredientHandlerResponse204,
   getIngredientsHandler,
@@ -33,10 +32,7 @@ import type {
   ProblemDetail,
 } from '@/shared/lib/api/__generated__/types'
 
-// Markers a test can post to exercise the two server-side failure paths without
-// a real backend.
 export const REJECTED_RECIPE_NAME = 'trigger-400'
-export const DELETED_INGREDIENT_ID = 'deleted-ingredient'
 
 const recipes = [
   createRecipeSummaryDTO({
@@ -95,23 +91,14 @@ export const handlers = [
     content: recipes,
     page: {
       number: 0,
-      size: 20,
+      size: 24,
       totalElements: recipes.length,
       totalPages: 1,
     },
   }),
 
   createRecipeHandler(async ({ request }) => {
-    const { name, imageUrl, description, sections } = await request.json()
-    // A picked ingredient was deleted between pick and submit: bare 404, no URN.
-    const usesDeleted = sections.some((section) =>
-      section.ingredients.some(
-        (ingredient) => ingredient.ingredientId === DELETED_INGREDIENT_ID,
-      ),
-    )
-    if (usesDeleted) {
-      return createRecipeHandlerResponse404({ detail: 'Ingredient not found.' })
-    }
+    const { name, imageUrl, description } = await request.json()
     // Reserved name drives the 400 field-error path.
     if (name === REJECTED_RECIPE_NAME) {
       return createRecipeHandlerResponse400({

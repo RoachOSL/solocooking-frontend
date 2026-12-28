@@ -59,6 +59,7 @@ function SearchPlaceholder() {
   return (
     <SearchField
       disabled
+      aria-label="Search recipes"
       placeholder="Search recipes…"
       className="mx-auto max-w-lg"
     >

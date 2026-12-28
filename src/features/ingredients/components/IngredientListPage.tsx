@@ -4,14 +4,15 @@
 
 import { useState } from 'react'
 import { ImagePlus, Pencil, Plus } from 'lucide-react'
+import { ListPagination } from '@/shared/components/ListPagination'
+import { LoadError } from '@/shared/components/LoadError'
 import { Button } from '@/shared/components/ui/button'
 import { PageSection } from '@/shared/components/PageSection'
 import { SearchField } from '@/shared/components/SearchField'
 import { Skeleton } from '@/shared/components/ui/skeleton'
-import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { cn } from '@/shared/lib/utils'
 import type { IngredientDTO } from '@/shared/lib/api/__generated__/types'
-import { normalizeName } from '@/shared/lib/ingredients/normalizeName'
+import { INGREDIENT_NAME_MAX_LENGTH } from '@/shared/lib/ingredients/normalizeName'
 import { useIngredientCatalog } from '@/shared/lib/ingredients/useIngredientCatalog'
 import {
   CARD_GRID,
@@ -21,6 +22,16 @@ import {
   skeletonVisibility,
 } from '../catalogGrid'
 import { IngredientFormDialog } from './IngredientFormDialog'
+
+interface DialogContent {
+  ingredient?: IngredientDTO
+  initialName?: string
+}
+
+interface DialogState extends DialogContent {
+  openedCount: number
+  isOpen: boolean
+}
 
 function CatalogSkeleton() {
   return (
@@ -49,26 +60,15 @@ function CatalogSkeleton() {
 export function IngredientListPage() {
   const [term, setTerm] = useState('')
   const [page, setPage] = useState(0)
-  const [creating, setCreating] = useState(false)
-  const [nameToCreate, setNameToCreate] = useState('')
-  const [editing, setEditing] = useState<IngredientDTO | null>(null)
-  const debouncedTerm = useDebouncedValue(term)
+  const [dialog, setDialog] = useState<DialogState>({
+    openedCount: 0,
+    isOpen: false,
+  })
+  const { catalog, searchedTerm, normalizedName, canAdd } =
+    useIngredientCatalog(term, { page, size: PAGE_SIZE })
+  const { data, isPending, isError, error, refetch, isPlaceholderData } =
+    catalog
 
-  const searching = debouncedTerm.trim().length > 0
-  const catalog = useIngredientCatalog(debouncedTerm, { page, size: PAGE_SIZE })
-  const {
-    data,
-    isPending,
-    isError,
-    error,
-    refetch,
-    isPlaceholderData,
-    isSuccess,
-    isFetching,
-  } = catalog
-
-  // Optimistic delete can leave the page past the end; correct during render
-  // so the empty page never commits.
   if (!isPlaceholderData && data) {
     const lastPage = Math.max(0, data.page.totalPages - 1)
     if (page > lastPage) {
@@ -76,25 +76,17 @@ export function IngredientListPage() {
     }
   }
 
-  const normalized = normalizeName(term)
-  // A failed or in-flight search is not proof the name is free; the 409 on
-  // create stays the final word.
-  const canAdd =
-    searching &&
-    normalized.length > 0 &&
-    normalizeName(debouncedTerm) === normalized &&
-    isSuccess &&
-    !isFetching &&
-    !data?.content.some((ingredient) => ingredient.name === normalized)
-
-  function handleTermChange(value: string) {
-    setTerm(value)
+  function changeTerm(nextTerm: string) {
+    setTerm(nextTerm)
     setPage(0)
   }
 
-  function openCreateDialog() {
-    setNameToCreate(canAdd ? normalized : '')
-    setCreating(true)
+  function openDialog(content: DialogContent) {
+    setDialog({
+      ...content,
+      openedCount: dialog.openedCount + 1,
+      isOpen: true,
+    })
   }
 
   return (
@@ -107,16 +99,22 @@ export function IngredientListPage() {
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <SearchField
           value={term}
-          onChange={(event) => handleTermChange(event.target.value)}
-          maxLength={255}
+          onChange={(event) => changeTerm(event.target.value)}
+          maxLength={INGREDIENT_NAME_MAX_LENGTH}
           aria-label="Search or add an ingredient"
           placeholder="Search or add an ingredient…"
           className="min-w-64 flex-1"
         />
-        {/* The page's one strong call to action. */}
-        <Button className="h-12 px-6" onClick={openCreateDialog}>
+        <Button
+          className="h-12 max-w-full px-6"
+          onClick={() =>
+            openDialog({ initialName: canAdd ? normalizedName : '' })
+          }
+        >
           <Plus aria-hidden className="size-4" />
-          {canAdd ? `Add ${normalized}` : 'New ingredient'}
+          <span className="truncate">
+            {canAdd ? `Add ${normalizedName}` : 'New ingredient'}
+          </span>
         </Button>
       </div>
 
@@ -124,25 +122,19 @@ export function IngredientListPage() {
         {isPending && <CatalogSkeleton />}
 
         {isError && (
-          <div role="alert" className="space-y-3">
-            <p className="text-destructive">{error.message}</p>
-            <Button variant="outline" onClick={() => refetch()}>
-              Try again
-            </Button>
-          </div>
+          <LoadError message={error.message} onRetry={() => refetch()} />
         )}
 
-        {data && data.content.length === 0 && (
+        {data && !isPlaceholderData && data.content.length === 0 && (
           <p className="text-muted-foreground">
-            {searching
-              ? `Nothing matches “${debouncedTerm.trim()}”.`
+            {searchedTerm
+              ? `Nothing matches “${searchedTerm}”.`
               : 'The catalog is empty.'}
           </p>
         )}
 
         {data && data.content.length > 0 && (
           <>
-            {/* Dimmed while stale: still readable, visibly not the answer yet. */}
             <ul
               className={cn(
                 CARD_GRID,
@@ -154,11 +146,9 @@ export function IngredientListPage() {
                 <li key={ingredient.id}>
                   <button
                     type="button"
-                    onClick={() => setEditing(ingredient)}
+                    onClick={() => openDialog({ ingredient })}
                     className="group flex w-full items-center gap-3 rounded-lg border bg-card p-2 text-left shadow-card transition-colors hover:border-ring hover:bg-accent"
                   >
-                    {/* Frame reserved for the photo the catalog cannot store
-                        yet, so the grid will not reflow once it can. */}
                     <span className="flex size-12 shrink-0 items-center justify-center rounded-md border bg-muted">
                       <ImagePlus
                         aria-hidden
@@ -170,46 +160,29 @@ export function IngredientListPage() {
                     </span>
                     <Pencil
                       aria-hidden
-                      className="mr-1 size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                      className="mr-1 size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100"
                     />
                   </button>
                 </li>
               ))}
             </ul>
 
-            <div className="mt-6 flex items-center justify-between">
-              <Button
-                variant="outline"
-                disabled={page === 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-              >
-                Previous
-              </Button>
-              <span className="text-sm text-muted-foreground">
-                Page {data.page.number + 1} of{' '}
-                {Math.max(1, data.page.totalPages)}
-              </span>
-              <Button
-                variant="outline"
-                disabled={page >= data.page.totalPages - 1}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Next
-              </Button>
-            </div>
+            <ListPagination
+              page={page}
+              shownPage={data.page.number}
+              totalPages={data.page.totalPages}
+              onPageChange={setPage}
+            />
           </>
         )}
       </div>
 
       <IngredientFormDialog
-        open={creating}
-        onOpenChange={setCreating}
-        initialName={nameToCreate}
-      />
-      <IngredientFormDialog
-        open={editing !== null}
-        onOpenChange={(open) => !open && setEditing(null)}
-        ingredient={editing ?? undefined}
+        key={dialog.openedCount}
+        isOpen={dialog.isOpen}
+        onClose={() => setDialog({ ...dialog, isOpen: false })}
+        ingredient={dialog.ingredient}
+        initialName={dialog.initialName}
       />
     </PageSection>
   )

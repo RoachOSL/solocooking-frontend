@@ -21,8 +21,6 @@ export function useDeleteIngredient() {
   return useMutation({
     ...deleteIngredientMutationOptions(),
     meta: { successMessage: 'Ingredient deleted' },
-    // Optimistically drop the row; onError restores the snapshot if the server
-    // refuses (e.g. the ingredient is used by a recipe).
     onMutate: async (variables) => {
       const { ingredientId } = variables.path
       await queryClient.cancelQueries(listFilter)
