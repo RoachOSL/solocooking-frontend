@@ -3,8 +3,8 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import css from '../../../index.css?raw'
-import { PALETTE_MODES, PALETTE_VALUES } from '../palettes'
+import css from '../../index.css?raw'
+import { PALETTE_MODES, PALETTE_VALUES } from './palettes'
 
 // Blocks in src/index.css are standalone, so a token missing from one renders
 // unset rather than falling back. This is the guard against that drift.

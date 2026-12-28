@@ -11,6 +11,8 @@ import { Skeleton } from '@/shared/components/ui/skeleton'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { cn } from '@/shared/lib/utils'
 import type { IngredientDTO } from '@/shared/lib/api/__generated__/types'
+import { normalizeName } from '@/shared/lib/ingredients/normalizeName'
+import { useIngredientCatalog } from '@/shared/lib/ingredients/useIngredientCatalog'
 import {
   CARD_GRID,
   PAGE_SIZE,
@@ -18,8 +20,6 @@ import {
   SKELETON_WIDTHS,
   skeletonVisibility,
 } from '../catalogGrid'
-import { useIngredientCatalog } from '../hooks/useIngredients'
-import { normalizeName } from '../normalizeName'
 import { IngredientFormDialog } from './IngredientFormDialog'
 
 function CatalogSkeleton() {

@@ -19,7 +19,6 @@ import { PageSection } from '@/shared/components/PageSection'
 import { FIELD_SHELL, Input } from '@/shared/components/ui/input'
 import { UNITS } from '@/shared/lib/units'
 import { cn } from '@/shared/lib/utils'
-import { IngredientPicker } from '@/features/ingredients'
 import type { IngredientDTO } from '@/shared/lib/api/__generated__/types'
 import type { AppError } from '@/shared/lib/api/errors'
 import {
@@ -29,6 +28,7 @@ import {
   type RecipeFormValues,
 } from '../recipeSchema'
 import { useCreateRecipe } from '../hooks/useCreateRecipe'
+import { IngredientPicker } from './IngredientPicker'
 
 const EMPTY_INGREDIENT = { ingredientId: '', amount: '', unit: '', note: '' }
 const EMPTY_SECTION = { name: '', ingredients: [EMPTY_INGREDIENT] }

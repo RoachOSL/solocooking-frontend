@@ -19,7 +19,7 @@ import {
 import { createQueryClient } from '@/shared/lib/api/queryClient'
 import { Toaster } from '@/shared/components/ui/sonner'
 import { server } from '@/test/msw/server'
-import { IngredientListPage } from '../IngredientListPage'
+import { IngredientListPage } from './IngredientListPage'
 
 // Real client + Toaster so mutation outcomes surface as they do in the app.
 function renderPage() {

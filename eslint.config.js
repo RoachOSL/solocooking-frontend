@@ -13,6 +13,19 @@ const LICENSE_HEADER = [
   ' */',
 ]
 
+const HIGHER_LAYERS = ['**/features/**', '**/app/**', '**/routes/**']
+const FEATURE_MESSAGE =
+  'A feature must not depend on another feature, the app or a route.'
+
+function forbidImports(files, group, message) {
+  return {
+    files,
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ group, message }] }],
+    },
+  }
+}
+
 export default defineConfig([
   globalIgnores([
     'dist',
@@ -45,4 +58,19 @@ export default defineConfig([
       'react-refresh/only-export-components': 'off',
     },
   },
+  forbidImports(
+    ['src/shared/**/*.{ts,tsx}'],
+    HIGHER_LAYERS,
+    'Shared code must not depend on a feature, the app or a route.',
+  ),
+  forbidImports(
+    ['src/features/*/*/**/*.{ts,tsx}'],
+    [...HIGHER_LAYERS, '../../**'],
+    FEATURE_MESSAGE,
+  ),
+  forbidImports(
+    ['src/features/*/*.{ts,tsx}'],
+    [...HIGHER_LAYERS, '../**'],
+    FEATURE_MESSAGE,
+  ),
 ])
