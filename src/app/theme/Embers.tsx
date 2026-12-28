@@ -4,21 +4,14 @@
 
 import { useEffect, useRef } from 'react'
 
-export type EmberDensity =
-  'off' | 'minimal' | 'low' | 'normal' | 'high' | 'storm' | 'inferno'
+export type EmberColorMode = 'fire' | 'mana'
 
-export type EmberColorMode =
-  'primary' | 'brand' | 'accent' | 'ember' | 'fire' | 'mana'
-
-const DENSITY_MULTIPLIER: Record<EmberDensity, number> = {
-  off: 0,
-  minimal: 0.15,
-  low: 0.4,
-  normal: 1,
-  high: 2.5,
-  storm: 5,
-  inferno: 10,
+const EMBER_COLORS: Record<EmberColorMode, string[]> = {
+  fire: ['#ff8a3c', '#ff5a45', '#ffc94d'],
+  mana: ['#38a8ff', '#b79bff', '#6fd6ff'],
 }
+
+const SPARK_COUNT_MULTIPLIER = 5
 
 interface Spark {
   x: number
@@ -29,31 +22,6 @@ interface Spark {
   phase: number
   alpha: number
   color: string
-}
-
-function paletteToken(name: string): string {
-  return getComputedStyle(document.documentElement)
-    .getPropertyValue(name)
-    .trim()
-}
-
-// Fire and mana hues are literals on purpose: they stay themselves on every
-// palette.
-function colorsFor(mode: EmberColorMode): string[] {
-  switch (mode) {
-    case 'primary':
-      return [paletteToken('--primary')]
-    case 'brand':
-      return [paletteToken('--brand')]
-    case 'accent':
-      return [paletteToken('--highlight-foreground')]
-    case 'ember':
-      return ['#ff8a3c']
-    case 'fire':
-      return ['#ff8a3c', '#ff5a45', '#ffc94d']
-    case 'mana':
-      return ['#38a8ff', '#b79bff', '#6fd6ff']
-  }
 }
 
 function createSpark(width: number, height: number, colors: string[]): Spark {
@@ -69,28 +37,15 @@ function createSpark(width: number, height: number, colors: string[]): Spark {
   }
 }
 
-function sparkCountFor(
-  width: number,
-  height: number,
-  density: EmberDensity,
-): number {
+function sparkCountFor(width: number, height: number): number {
   const base = Math.min(80, Math.max(16, Math.round((width * height) / 30000)))
-  return Math.round(base * DENSITY_MULTIPLIER[density])
+  return base * SPARK_COUNT_MULTIPLIER
 }
 
-interface EmbersProps {
-  density: EmberDensity
-  colorMode: EmberColorMode
-}
-
-// Palette-derived colors are sampled when the effect (re)starts.
-export function Embers({ density, colorMode }: EmbersProps) {
+export function Embers({ colorMode }: { colorMode: EmberColorMode }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    if (density === 'off') {
-      return
-    }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return
     }
@@ -103,7 +58,7 @@ export function Embers({ density, colorMode }: EmbersProps) {
       return
     }
 
-    const colors = colorsFor(colorMode)
+    const colors = EMBER_COLORS[colorMode]
 
     let width = 0
     let height = 0
@@ -120,7 +75,7 @@ export function Embers({ density, colorMode }: EmbersProps) {
       canvas.height = height * scale
       context?.setTransform(scale, 0, 0, scale, 0, 0)
 
-      const count = sparkCountFor(width, height, density)
+      const count = sparkCountFor(width, height)
       while (sparks.length < count) {
         const spark = createSpark(width, height, colors)
         spark.y = Math.random() * height
@@ -165,12 +120,9 @@ export function Embers({ density, colorMode }: EmbersProps) {
       cancelAnimationFrame(frame)
       resizeObserver.disconnect()
     }
-  }, [density, colorMode])
+  }, [colorMode])
 
-  if (
-    density === 'off' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return null
   }
 
