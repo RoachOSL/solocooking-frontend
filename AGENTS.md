@@ -33,13 +33,13 @@ What this project does today. Follow it in new code, and do not migrate any of i
 
 ## Architecture
 
-`src/shared/lib/ingredients` holds what both features need: reading the catalogue, adding an ingredient and normalizing its name. ESLint blocks an import from one feature to another and from `shared` to a feature.
+`src/shared/lib/ingredients` holds what both features need: searching the catalogue, including the decision whether a typed name can be added, adding an ingredient and normalizing its name. ESLint blocks an import from one feature to another and from `shared` to a feature.
 
 ### API
 
 - **The contract is `openapi.json`, a committed copy of the backend's specification.** After a change in the backend, start it and run `npm run spec:update`, `npm run format` and `npm run generate`. Formatting matters, because the backend returns the file as one line and the difference would be unreadable.
 - Kubb generates the types, the requests, the TanStack Query options, the Zod schemas, the test data and the MSW handlers (`kubb.config.ts`). 64-bit integers are generated as `number`, because JSON never gives a `bigint`.
-- Query keys and options come from the generated TanStack Query code. Hooks in the features wrap them, and there are no hand-written API modules.
+- Query keys and options come from the generated TanStack Query code. Hooks in the `api/` folder of a feature wrap them, and there are no hand-written API modules.
 - `src/shared/lib/api/client.ts` configures the one generated client: the address, a timeout, so that a stalled request ends as an error, and the change of every failure into an `AppError`. `queryClient.ts` imports it, and without that import requests go to the wrong address.
 - The client uses the relative address `/api`. A full address would bypass the Vite proxy and the MSW handlers in tests.
 - Response fields marked `required` are always present, but can still be null, such as `RecipeDTO.imageUrl`.
@@ -50,12 +50,18 @@ What this project does today. Follow it in new code, and do not migrate any of i
 - **The result of every mutation is reported in one place, the `MutationCache` in `src/shared/lib/api/queryClient.ts`.** The mutation only sets its `meta`: `successMessage` shows a toast, and `toastError: false` turns off the error toast where the form shows the error itself.
 - Creating and editing keep the form open until success. Deleting an ingredient is optimistic: the row disappears at once and comes back with a toast when the server refuses.
 
+### Forms
+
+- **Every field goes through `src/shared/components/Field.tsx`**, which links its label, hint and error to the control. An error of the whole form is React Hook Form's `root` error, shown with `FormError`.
+- A form component holds the layout, and the hook next to it (`useRecipeForm.ts`, `useIngredientForm.ts`) holds the state, saving and server errors.
+- While a form saves, every way out of it is blocked, also the links in the navigation (`useBlocker` in `useRecipeForm.ts`).
+
 ### Recipe form
 
 - `recipeSchema.ts` takes its limits from the generated Zod schemas and adds only stricter rules and messages. **When the contract loosens a limit, check the rules added here**, because they keep enforcing the old one.
 - `ingredientId` and `amount` are written by hand on purpose: an input holds text and starts empty, so the generated rules would show a UUID error on an untouched field.
 - `imageUrl` turns an empty text into `undefined`, so the form has two types: `RecipeFormInput` for the fields and `RecipeFormValues` for submitting.
-- The server names a field as `sections[0].name` and React Hook Form as `sections.0.name`; the form converts between them.
+- The server names a field as `sections[0].name` and React Hook Form as `sections.0.name`; the form converts between them. The message of a field that the form does not have goes to the `root` error, so that it is never lost.
 - A 404 on creating means that a chosen ingredient has been deleted in the meantime. Recipe names do not have to be unique, so do not build a "name taken" hint.
 - `src/shared/lib/ingredients/normalizeName.ts` repeats `IngredientNameNormalizer` of the backend. Change both together.
 
@@ -63,7 +69,7 @@ What this project does today. Follow it in new code, and do not migrate any of i
 
 - Only `src/shared/components/PageSection.tsx` sets the page width, for pages and for the navigation. Limit long text on its own element (`max-w-xl`), not by narrowing the page.
 - A control that must look like the text input uses `FIELD_SHELL` from `ui/input.tsx` instead of a copy of its classes.
-- **A full page of a list ends on a full row at every screen width**, so the page size divides by every number of columns. For ingredients this is in `src/features/ingredients/catalogGrid.ts`, with a test.
+- **A full page of a list ends on a full row at every screen width**, so the page size divides by every number of columns. For ingredients this is in `src/features/ingredients/catalogGrid.ts`, for recipes in `RecipeListPage.tsx`, both with a test.
 - `GlobalLoadingBar` is the only global sign of loading, and covers every request by itself. Lists keep the previous results on screen, dimmed, while new ones load.
 - Every route sets `staticData.title`, and the types require it. The shell uses it for the page title and to announce the page to a screen reader.
 - The home page shows made-up data below its first section and sends no requests.

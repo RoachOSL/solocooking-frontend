@@ -8,6 +8,7 @@ import { delay, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import {
   createIngredientHandler,
+  createIngredientHandlerResponse400,
   createIngredientHandlerResponse409,
   deleteIngredientHandler,
   deleteIngredientHandlerResponse204,
@@ -15,6 +16,7 @@ import {
   getIngredientsHandler,
   getIngredientsHandlerResponse200,
   searchIngredientsHandler,
+  searchIngredientsHandlerResponse200,
 } from '@/shared/lib/api/__generated__/handlers'
 import { createQueryClient } from '@/shared/lib/api/queryClient'
 import { Toaster } from '@/shared/components/ui/sonner'
@@ -135,6 +137,72 @@ describe('IngredientListPage', () => {
       'That name is already taken.',
     )
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('shows the reason the server gives for a rejected name', async () => {
+    server.use(
+      createIngredientHandler(() =>
+        createIngredientHandlerResponse400({
+          status: 400,
+          errors: { name: 'Digits are not allowed.' },
+        }),
+      ),
+    )
+    renderPage()
+    await screen.findByText('black pepper')
+
+    fireEvent.click(screen.getByRole('button', { name: 'New ingredient' }))
+    fireEvent.change(await screen.findByLabelText('Name'), {
+      target: { value: 'e621' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Add ingredient' }))
+
+    expect(
+      await screen.findByText('Digits are not allowed.'),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Name')).toHaveAccessibleDescription(
+      'Digits are not allowed.',
+    )
+  })
+
+  it('says that the catalog is empty', async () => {
+    server.use(
+      getIngredientsHandler({
+        content: [],
+        page: { number: 0, size: 30, totalElements: 0, totalPages: 0 },
+      }),
+    )
+    renderPage()
+
+    expect(await screen.findByText('The catalog is empty.')).toBeInTheDocument()
+  })
+
+  it('waits for the answer before saying that nothing matches', async () => {
+    let isSecondSearchRequested = false
+    server.use(
+      searchIngredientsHandler(async ({ request }) => {
+        if (new URL(request.url).searchParams.get('name') === 'yam') {
+          isSecondSearchRequested = true
+          await delay(300)
+        }
+        return searchIngredientsHandlerResponse200({
+          content: [],
+          page: { number: 0, size: 30, totalElements: 0, totalPages: 0 },
+        })
+      }),
+    )
+    renderPage()
+    await screen.findByText('black pepper')
+
+    typeSearch('quince')
+    await screen.findByText('Nothing matches “quince”.')
+    typeSearch('yam')
+    await waitFor(() => expect(isSecondSearchRequested).toBe(true))
+
+    expect(screen.queryByText('Nothing matches “yam”.')).not.toBeInTheDocument()
+    expect(
+      await screen.findByText('Nothing matches “yam”.'),
+    ).toBeInTheDocument()
   })
 
   it('renames an ingredient from its tile', async () => {

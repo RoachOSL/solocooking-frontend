@@ -3,10 +3,16 @@
  */
 
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { delay, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import {
+  createIngredientHandler,
+  createIngredientHandlerResponse409,
   createRecipeHandler,
   createRecipeHandlerResponse201,
+  createRecipeHandlerResponse400,
+  createRecipeHandlerResponse404,
+  searchIngredientsHandler,
 } from '@/shared/lib/api/__generated__/handlers'
 import { createRecipeDTO } from '@/shared/lib/api/__generated__/mocks'
 import { REJECTED_RECIPE_NAME } from '@/test/msw/handlers'
@@ -108,5 +114,156 @@ describe('RecipeFormPage', () => {
     expect(
       screen.getByRole('button', { name: 'Remove ingredient' }),
     ).toBeDisabled()
+  })
+
+  it('maps a nested server error onto the field of its row', async () => {
+    server.use(
+      createRecipeHandler(() =>
+        createRecipeHandlerResponse400({
+          status: 400,
+          errors: { 'sections[0].ingredients[0].amount': 'Too much pepper.' },
+        }),
+      ),
+    )
+    await openPage('/recipes/new')
+
+    await fillValidRecipe('Tomato pasta')
+    fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+
+    expect(await screen.findByText('Too much pepper.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Amount')).toHaveAccessibleDescription(
+      'Too much pepper.',
+    )
+  })
+
+  it('shows a server error of a field that the form does not have', async () => {
+    server.use(
+      createRecipeHandler(() =>
+        createRecipeHandlerResponse400({
+          status: 400,
+          errors: { tags: 'Too many tags.' },
+        }),
+      ),
+    )
+    await openPage('/recipes/new')
+
+    await fillValidRecipe('Tomato pasta')
+    fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+
+    expect(await screen.findByText('Too many tags.')).toBeInTheDocument()
+  })
+
+  it('explains that a picked ingredient has been deleted', async () => {
+    server.use(createRecipeHandler(() => createRecipeHandlerResponse404({})))
+    await openPage('/recipes/new')
+
+    await fillValidRecipe('Tomato pasta')
+    fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+
+    expect(
+      await screen.findByText(/One of the picked ingredients no longer exists/),
+    ).toBeInTheDocument()
+  })
+
+  it('stays on the form while saving and opens the list afterwards', async () => {
+    let isSaveRequested = false
+    server.use(
+      createRecipeHandler(async () => {
+        isSaveRequested = true
+        await delay(300)
+        return createRecipeHandlerResponse201(createRecipeDTO())
+      }),
+    )
+    await openPage('/recipes/new')
+
+    await fillValidRecipe('Tomato pasta')
+    fireEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
+    await waitFor(() => expect(isSaveRequested).toBe(true))
+    fireEvent.click(screen.getByRole('link', { name: 'Ingredients' }))
+    await delay(100)
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'New recipe' }),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Recipes' }),
+    ).toBeInTheDocument()
+  })
+
+  it('adds a missing ingredient from the picker and selects it', async () => {
+    await openPage('/recipes/new')
+
+    fireEvent.change(screen.getByLabelText('Ingredient'), {
+      target: { value: 'Dill' },
+    })
+    fireEvent.click(await screen.findByRole('option', { name: 'Add “dill”' }))
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('Ingredient')).toHaveValue('dill'),
+    )
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+  })
+
+  it('selects an ingredient with the keyboard', async () => {
+    await openPage('/recipes/new')
+    const picker = screen.getByLabelText('Ingredient')
+
+    fireEvent.change(picker, { target: { value: 'olive' } })
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('option', { name: 'black pepper' }),
+      ).not.toBeInTheDocument(),
+    )
+    await screen.findByRole('option', { name: 'olive oil' })
+    fireEvent.keyDown(picker, { key: 'ArrowDown' })
+    fireEvent.keyDown(picker, { key: 'Enter' })
+
+    expect(picker).toHaveValue('olive oil')
+  })
+
+  it('says why the picker could not add an ingredient', async () => {
+    server.use(
+      createIngredientHandler(() =>
+        createIngredientHandlerResponse409({
+          type: 'urn:solocooking:error:ingredient-already-exists',
+        }),
+      ),
+    )
+    await openPage('/recipes/new')
+
+    fireEvent.change(screen.getByLabelText('Ingredient'), {
+      target: { value: 'dill' },
+    })
+    fireEvent.click(await screen.findByRole('option', { name: 'Add “dill”' }))
+
+    expect(
+      await screen.findByText('That name is already taken.'),
+    ).toBeInTheDocument()
+  })
+
+  it('reports a failed ingredient search and repeats it on request', async () => {
+    server.use(
+      searchIngredientsHandler(() =>
+        HttpResponse.json({ detail: 'boom' }, { status: 500 }),
+      ),
+    )
+    await openPage('/recipes/new')
+
+    fireEvent.change(screen.getByLabelText('Ingredient'), {
+      target: { value: 'olive' },
+    })
+
+    expect(
+      await screen.findByText(
+        'The server ran into a problem. Please try again later.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('No matches.')).not.toBeInTheDocument()
+
+    server.resetHandlers()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(
+      await screen.findByRole('option', { name: 'olive oil' }),
+    ).toBeInTheDocument()
   })
 })

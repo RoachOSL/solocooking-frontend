@@ -12,24 +12,24 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card'
+import { ListPagination } from '@/shared/components/ListPagination'
+import { LoadError } from '@/shared/components/LoadError'
 import { Button } from '@/shared/components/ui/button'
 import { PageSection } from '@/shared/components/PageSection'
-import { useRecipes } from '../hooks/useRecipes'
+import { cn } from '@/shared/lib/utils'
+import { useRecipes } from '../api/useRecipes'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 24
 
 export function RecipeListPage() {
   const [page, setPage] = useState(0)
-  const { data, isPending, isError, error, refetch } = useRecipes({
-    page,
-    size: PAGE_SIZE,
-  })
+  const { data, isPending, isError, error, refetch, isPlaceholderData } =
+    useRecipes({ page, size: PAGE_SIZE })
 
   return (
     <PageSection>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">Recipes</h1>
-        {/* The page's one strong call to action. */}
         <Button asChild>
           <Link to="/recipes/new">
             <Plus aria-hidden className="size-4" />
@@ -41,12 +41,7 @@ export function RecipeListPage() {
       {isPending && <p className="text-muted-foreground">Loading recipes…</p>}
 
       {isError && (
-        <div role="alert" className="space-y-3">
-          <p className="text-destructive">{error.message}</p>
-          <Button variant="outline" onClick={() => refetch()}>
-            Try again
-          </Button>
-        </div>
+        <LoadError message={error.message} onRetry={() => refetch()} />
       )}
 
       {data && data.content.length === 0 && (
@@ -55,7 +50,12 @@ export function RecipeListPage() {
 
       {data && data.content.length > 0 && (
         <>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul
+            className={cn(
+              'grid grid-cols-1 gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+              isPlaceholderData && 'opacity-60',
+            )}
+          >
             {data.content.map((recipe) => (
               <li key={recipe.id}>
                 <Link
@@ -67,7 +67,7 @@ export function RecipeListPage() {
                     {recipe.imageUrl && (
                       <img
                         src={recipe.imageUrl}
-                        alt={recipe.name}
+                        alt=""
                         className="h-40 w-full rounded-t-xl object-cover"
                       />
                     )}
@@ -88,25 +88,12 @@ export function RecipeListPage() {
             ))}
           </ul>
 
-          <div className="mt-6 flex items-center justify-between">
-            <Button
-              variant="outline"
-              disabled={page === 0}
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
-            >
-              Previous
-            </Button>
-            <span className="text-sm text-muted-foreground">
-              Page {data.page.number + 1} of {Math.max(1, data.page.totalPages)}
-            </span>
-            <Button
-              variant="outline"
-              disabled={page >= data.page.totalPages - 1}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </Button>
-          </div>
+          <ListPagination
+            page={page}
+            shownPage={data.page.number}
+            totalPages={data.page.totalPages}
+            onPageChange={setPage}
+          />
         </>
       )}
     </PageSection>

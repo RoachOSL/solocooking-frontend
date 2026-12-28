@@ -18,6 +18,22 @@ const section = createRecipeSectionRequestSchema.shape
 const ingredient = createRecipeIngredientRequestSchema.shape
 const imageUrlContract = recipe.imageUrl.unwrap().unwrap()
 
+export const RECIPE_MAX_LENGTHS = {
+  name: recipe.name.maxLength ?? undefined,
+  imageUrl: imageUrlContract.maxLength ?? undefined,
+  description: recipe.description.maxLength ?? undefined,
+  sectionName: section.name.maxLength ?? undefined,
+  note: ingredient.note.unwrap().maxLength ?? undefined,
+}
+
+export const EMPTY_INGREDIENT = {
+  ingredientId: '',
+  amount: '',
+  unit: '',
+  note: '',
+}
+export const EMPTY_SECTION = { name: '', ingredients: [EMPTY_INGREDIENT] }
+
 const ingredientSchema = z.object({
   ingredientId: z.string().min(1, 'Pick an ingredient'),
   amount: z

@@ -12,21 +12,34 @@ import {
   searchIngredientsQueryOptions,
 } from '@/shared/lib/api/__generated__/hooks'
 import type { PageResponseIngredientDTO } from '@/shared/lib/api/__generated__/types'
+import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
+import { normalizeName } from './normalizeName'
 
-type CatalogParams = { page?: number; size?: number }
+interface CatalogParams {
+  page?: number
+  size?: number
+}
 
-const KEEP_LIST_ON_SCREEN = { placeholderData: keepPreviousData }
-
-// One observer: browse when the term is empty, search otherwise — one active
-// request, and keepPreviousData bridges the switch without a skeleton flash.
 export function useIngredientCatalog(term: string, params: CatalogParams = {}) {
-  const trimmed = term.trim()
-  // The two generated builders carry different query-key types; unify them so a
-  // single observer can hold either. Same data shape, so the key is opaque here.
+  const searchedTerm = useDebouncedValue(term).trim()
   const options = (
-    trimmed
-      ? searchIngredientsQueryOptions({ query: { name: trimmed, ...params } })
+    searchedTerm
+      ? searchIngredientsQueryOptions({
+          query: { name: searchedTerm, ...params },
+        })
       : getIngredientsQueryOptions({ query: params })
   ) as UseQueryOptions<PageResponseIngredientDTO>
-  return useQuery({ ...options, ...KEEP_LIST_ON_SCREEN })
+  const catalog = useQuery({ ...options, placeholderData: keepPreviousData })
+
+  const normalizedName = normalizeName(term)
+  const isSearchSettled =
+    normalizeName(searchedTerm) === normalizedName &&
+    catalog.isSuccess &&
+    !catalog.isFetching
+  const isNameInCatalog = catalog.data?.content.some(
+    (ingredient) => ingredient.name === normalizedName,
+  )
+  const canAdd = normalizedName !== '' && isSearchSettled && !isNameInCatalog
+
+  return { catalog, searchedTerm, normalizedName, canAdd }
 }
