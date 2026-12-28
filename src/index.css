@@ -182,7 +182,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   /* Reserve the scrollbar gutter on every page, scrolling or not. Without it a
      short route (the home page) has no scrollbar and a long one (the ingredient
