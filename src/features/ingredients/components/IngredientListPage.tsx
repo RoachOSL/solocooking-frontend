@@ -50,6 +50,7 @@ export function IngredientListPage() {
   const [term, setTerm] = useState('')
   const [page, setPage] = useState(0)
   const [creating, setCreating] = useState(false)
+  const [nameToCreate, setNameToCreate] = useState('')
   const [editing, setEditing] = useState<IngredientDto | null>(null)
   const debouncedTerm = useDebouncedValue(term)
 
@@ -91,6 +92,11 @@ export function IngredientListPage() {
     setPage(0)
   }
 
+  function openCreateDialog() {
+    setNameToCreate(canAdd ? normalized : '')
+    setCreating(true)
+  }
+
   return (
     <PageSection>
       <h1 className="text-3xl font-semibold tracking-tight">Ingredients</h1>
@@ -108,7 +114,7 @@ export function IngredientListPage() {
           className="min-w-64 flex-1"
         />
         {/* The page's one strong call to action. */}
-        <Button className="h-12 px-6" onClick={() => setCreating(true)}>
+        <Button className="h-12 px-6" onClick={openCreateDialog}>
           <Plus aria-hidden className="size-4" />
           {canAdd ? `Add ${normalized}` : 'New ingredient'}
         </Button>
@@ -198,7 +204,7 @@ export function IngredientListPage() {
       <IngredientFormDialog
         open={creating}
         onOpenChange={setCreating}
-        initialName={canAdd ? normalized : ''}
+        initialName={nameToCreate}
       />
       <IngredientFormDialog
         open={editing !== null}
